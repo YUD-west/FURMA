@@ -3,14 +3,16 @@ export type UserRole =
   | 'TECHNICIAN'
   | 'INSTITUTION'
   | 'VERIFIER'
-  | 'FUNDER';
+  | 'FUNDER'
+  | 'ADMIN';
 
 export type IncidentStatus =
   | 'REPORTED'
-  | 'CORROBORATED'
+  | 'CORROBORATING'
   | 'ACCEPTED'
   | 'ASSIGNED'
   | 'REPAIR_CLAIMED'
+  | 'UNDER_VERIFICATION'
   | 'VERIFIED'
   | 'DISPUTED'
   | 'CLOSED';
@@ -32,28 +34,39 @@ export interface Incident {
   id: string;
   ticketNumber: string;
   waterPointId: string;
+  waterPointCode?: string;
   waterPointName?: string;
+  reporterId: string;
+  reporterName: string;
+  institutionId?: string;
+  institutionName?: string;
+  assignedTechId?: string;
+  assignedTechName?: string;
   status: IncidentStatus;
   description: string;
   breakageCategory: string;
   evidenceMediaUrls: string[];
-  corroborationCount: number;
-  responsibleInstitution?: string;
-  assignedTechnician?: string;
+  corroborations: { userId: string; userName: string; notes?: string; createdAt: string }[];
   repairEvidence?: {
     workDescription: string;
     partsReplaced: string[];
     evidenceMediaUrls: string[];
+    evidenceHashSha256: string;
     completedAt: string;
   };
   verification?: {
+    verifierId: string;
+    verifierName: string;
     isRestored: boolean;
     waterFlowVideoUrl: string;
     flowRateLitersPerMin?: number;
-    verifierName: string;
+    verifierCoordinates: { lat: number; lng: number };
+    notes?: string;
     verifiedAt: string;
   };
+  auditLog: { action: string; actor: string; timestamp: string; details?: string }[];
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface EscrowFunding {
@@ -62,5 +75,12 @@ export interface EscrowFunding {
   funderName: string;
   amountSol: number;
   status: 'HELD' | 'RELEASED' | 'REFUNDED';
-  conditionsMet: boolean;
+  conditions: {
+    repairClaimSubmitted: boolean;
+    independentlyVerified: boolean;
+    noOpenDisputes: boolean;
+  };
+  releaseTxSignature?: string;
+  createdAt: string;
+  releasedAt?: string;
 }

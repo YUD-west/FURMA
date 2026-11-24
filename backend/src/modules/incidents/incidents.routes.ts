@@ -1,16 +1,19 @@
 import { Router } from 'express';
 import {
   listIncidents,
+  getIncidentById,
   reportIncident,
   corroborateIncident,
   acceptResponsibility,
   assignTechnician,
 } from './incidents.controller.js';
+import { authenticateJwt } from '../../middleware/auth.js';
 
 export const incidentsRouter = Router();
 
 incidentsRouter.get('/', listIncidents);
-incidentsRouter.post('/', reportIncident);
-incidentsRouter.post('/:id/corroborate', corroborateIncident);
-incidentsRouter.patch('/:id/accept', acceptResponsibility);
-incidentsRouter.patch('/:id/assign', assignTechnician);
+incidentsRouter.get('/:id', getIncidentById);
+incidentsRouter.post('/', authenticateJwt, reportIncident);
+incidentsRouter.post('/:id/corroborate', authenticateJwt, corroborateIncident);
+incidentsRouter.patch('/:id/accept', authenticateJwt, acceptResponsibility);
+incidentsRouter.patch('/:id/assign', authenticateJwt, assignTechnician);
