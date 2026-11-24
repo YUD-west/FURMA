@@ -1,0 +1,36 @@
+import { useState } from 'react';
+import { MainLayout } from './layouts/MainLayout';
+import { LandingPage } from './pages/public/LandingPage';
+import { CitizenPortal } from './pages/citizen/CitizenPortal';
+import { InstitutionPortal } from './pages/institution/InstitutionPortal';
+import { TechnicianPortal } from './pages/technician/TechnicianPortal';
+import { VerifierPortal } from './pages/verifier/VerifierPortal';
+import { FunderPortal } from './pages/funder/FunderPortal';
+
+export default function App() {
+  const [currentView, setCurrentView] = useState<string>('public');
+
+  const renderView = () => {
+    switch (currentView) {
+      case 'citizen':
+        return <CitizenPortal />;
+      case 'institution':
+        return <InstitutionPortal />;
+      case 'technician':
+        return <TechnicianPortal />;
+      case 'verifier':
+        return <VerifierPortal />;
+      case 'funder':
+        return <FunderPortal />;
+      case 'public':
+      default:
+        return <LandingPage onNavigateToPortal={(role) => setCurrentView(role)} />;
+    }
+  };
+
+  return (
+    <MainLayout currentView={currentView} onSelectView={(view) => setCurrentView(view)}>
+      {renderView()}
+    </MainLayout>
+  );
+}

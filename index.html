@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FURMA — Proof of Restoration</title>
+<meta name="description" content="FURMA makes public infrastructure restoration transparent, accountable and independently verified.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400&family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{--basalt:#1a1712;--earth:#2b251c;--clay:#3a3225;--ivory:#efe8d6;--stone:#a69d89;--olive:#8a9468;--water:#8db5ab;--ochre:#c0924f;
+--serif:'Newsreader',Georgia,serif;--sans:'Schibsted Grotesk',system-ui,sans-serif;--pad:clamp(20px,5vw,72px);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--basalt);color:var(--ivory);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:300;line-height:1.05;margin:0;letter-spacing:-.015em}
+h2{font-size:clamp(2rem,4.6vw,3.6rem);max-width:18ch}
+p{margin:0;max-width:62ch}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--water);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ivory);color:var(--basalt);padding:8px 14px;z-index:99}.skip:focus{left:8px}
+.muted{color:var(--stone)}
+.wrap{padding:clamp(72px,12vw,150px) var(--pad);max-width:1320px;margin:0 auto}
+.band{background:var(--earth)}
+.btn{display:inline-block;padding:14px 26px;border:1px solid var(--ivory);text-decoration:none;font-weight:500;font-size:.95rem;border-radius:2px;transition:background .25s,color .25s,border-color .25s;cursor:pointer;background:none;color:var(--ivory);font-family:inherit}
+.btn.p{background:var(--ivory);color:var(--basalt)}.btn.p:hover{background:var(--water);border-color:var(--water)}
+.btn:not(.p):hover{background:rgba(239,232,214,.12)}
+/* nav */
+header{position:fixed;inset:0 0 auto;z-index:20;padding-top:env(safe-area-inset-top,0px);transition:background .3s}
+header.sc,header.op{background:rgba(26,23,18,.94)}
+.nv{display:flex;align-items:center;justify-content:space-between;height:68px;padding:0 var(--pad);max-width:1320px;margin:0 auto}
+.logo{font:400 1.3rem var(--serif);letter-spacing:.32em;text-decoration:none}
+#nl{display:flex;gap:30px;align-items:center}
+#nl a{text-decoration:none;font-size:.92rem;color:var(--stone);transition:color .2s}#nl a:hover{color:var(--ivory)}
+#nl a.btn{color:var(--basalt);padding:10px 20px}
+#nb{display:none;background:none;border:1px solid var(--stone);color:var(--ivory);padding:8px 14px;font:inherit;font-size:.9rem;cursor:pointer;border-radius:2px}
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;background:radial-gradient(120% 90% at 70% 20%,#4a4130,var(--basalt) 70%)}
+.hero video{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;transform:translate(calc(var(--mx,0)*-14px),calc(var(--my,0)*-9px));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--basalt) 4%,rgba(26,23,18,.55) 48%,rgba(26,23,18,.55)),linear-gradient(to right,rgba(26,23,18,.72),transparent 70%)}
+#pt{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.hc{position:relative;z-index:2;width:100%;max-width:1320px;margin:0 auto;padding:140px var(--pad) clamp(48px,8vw,96px);display:grid;grid-template-columns:1fr auto;gap:40px;align-items:end}
+.hero h1{font-size:clamp(2.6rem,7.2vw,6.4rem);max-width:13ch;transform:translate(calc(var(--mx,0)*6px),calc(var(--my,0)*4px));transition:transform .6s}
+.hero p{margin:28px 0 36px;font-size:1.12rem;color:#d8d0bd}
+.hero .ac{display:flex;gap:14px;flex-wrap:wrap}
+.hero h1,.hero p,.hero .ac{animation:rise 1.2s cubic-bezier(.2,.7,.2,1) both}.hero p{animation-delay:.25s}.hero .ac{animation-delay:.45s}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+.drop{width:clamp(110px,16vw,210px);perspective:700px;animation:rise 1.6s .6s both}
+.drop svg{display:block;width:100%;transform:rotateY(calc(var(--mx,0)*18deg)) rotateX(calc(var(--my,0)*-18deg));transition:transform .5s;filter:drop-shadow(0 30px 28px rgba(0,0,0,.5))}
+/* problem */
+.gap{margin-top:64px;display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+.gap::before{content:"";position:absolute;left:0;right:0;top:13px;border-top:2px dashed var(--stone);opacity:.5}
+.gap::after{content:"";position:absolute;left:0;width:25%;top:13px;border-top:2px solid var(--ochre)}
+.gap div{position:relative;padding:44px 24px 0 0}
+.gap div::before{content:"";position:absolute;left:0;top:4px;width:20px;height:20px;border-radius:50%;border:2px solid var(--stone);background:var(--earth)}
+.gap div:first-child::before{background:var(--ochre);border-color:var(--ochre)}
+.gap h3{font-size:1.5rem;margin-bottom:8px}.gap p{font-size:.95rem;color:var(--stone)}
+.gapnote{margin-top:48px;border-left:2px solid var(--ochre);padding-left:20px;font:300 clamp(1.2rem,2.2vw,1.7rem)/1.35 var(--serif);max-width:44ch}
+/* proof */
+.pf{display:grid;grid-template-columns:260px 1fr;gap:clamp(32px,6vw,96px);margin-top:56px}
+.panel{position:sticky;top:96px;align-self:start}
+.trk{display:flex;flex-direction:column;gap:6px;height:min(52vh,420px)}
+.trk i{flex:1;background:var(--clay);border-radius:2px;transition:background .6s,transform .6s}
+.trk i.on{background:var(--ochre)}.trk i.on.v{background:var(--water)}
+.st{margin-top:20px;font:400 .95rem/1.4 var(--sans);min-height:3em}
+.st b{display:block;font-weight:600;color:var(--ochre);transition:color .5s}.st.v b{color:var(--water)}
+.steps li{list-style:none;min-height:42vh;padding-top:8px;opacity:.38;transition:opacity .5s}
+.steps li.a{opacity:1}.steps{margin:0;padding:0}
+.steps h3{font-size:clamp(1.6rem,3vw,2.4rem);margin-bottom:12px}.steps li.k h3{color:var(--water)}
+.steps small{display:inline-block;margin-bottom:14px;font-size:.85rem;color:var(--stone)}
+.steps li.k small{color:var(--water)}
+/* roles */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:48px 0 0}
+.tabs button{font:500 .95rem var(--sans);padding:12px 20px;background:none;color:var(--stone);border:1px solid rgba(166,157,137,.4);cursor:pointer;border-radius:2px}
+.tabs button[aria-selected=true]{background:var(--ivory);color:var(--basalt);border-color:var(--ivory)}
+.rp{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,80px);padding:44px 0 0;border-top:1px solid rgba(166,157,137,.3);margin-top:-1px}
+.rp h3{font-size:clamp(1.7rem,3vw,2.5rem);margin-bottom:14px}
+.rp dt{font-weight:600;font-size:.9rem;color:var(--olive);margin-bottom:4px}.rp dd{margin:0 0 20px}
+/* funding */
+.fd{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(28px,6vw,90px);margin-top:56px;align-items:start}
+.sw{display:flex;width:100%;gap:16px;align-items:center;text-align:left;padding:20px 0;background:none;border:0;border-bottom:1px solid rgba(166,157,137,.3);color:var(--ivory);font:400 1.05rem var(--sans);cursor:pointer}
+.sw::before{content:"";flex:none;width:44px;height:24px;border-radius:12px;background:var(--clay);box-shadow:inset 0 0 0 1px var(--stone);background-image:radial-gradient(circle,var(--stone) 8px,transparent 9px);background-size:24px 24px;background-repeat:no-repeat;background-position:0 0;transition:.3s}
+.sw[aria-checked=true]::before{background-color:var(--water);background-image:radial-gradient(circle,var(--basalt) 8px,transparent 9px);background-position:20px 0;box-shadow:none}
+.es{background:var(--basalt);padding:36px;border:1px solid rgba(166,157,137,.3)}
+.es .bar{height:8px;background:var(--clay);margin:20px 0 14px}.es .bar i{display:block;height:100%;width:0;background:var(--ochre);transition:width .6s,background .6s}
+.es.r .bar i{background:var(--water)}
+.es strong{font:300 clamp(1.8rem,3.4vw,2.6rem)/1.1 var(--serif);display:block}
+.es small{color:var(--stone);display:block;margin-top:22px;font-size:.88rem;line-height:1.5}
+/* impact */
+.dm{display:inline-block;margin:28px 0 0;padding:6px 12px;border:1px solid var(--ochre);color:var(--ochre);font-size:.85rem;border-radius:2px}
+.bars{margin-top:40px;display:grid;gap:22px;max-width:900px}
+.bars div{display:grid;grid-template-columns:minmax(150px,230px) 1fr 70px;gap:18px;align-items:center}
+.bars .t{height:30px;background:var(--earth)}.bars .t i{display:block;height:100%;width:0;background:var(--olive);transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.bars .t i.vf{background:var(--water)}.bars .t i.cl{background:var(--ochre)}.bars output{text-align:right;color:var(--stone)}
+.gapn{margin-top:44px;font:300 clamp(1.3rem,2.6vw,2rem)/1.3 var(--serif);max-width:34ch}
+/* cta */
+.cta{text-align:left}.cta h2{max-width:16ch;font-size:clamp(2.4rem,6vw,5rem)}.cta .btn{margin-top:40px}
+footer{border-top:1px solid rgba(166,157,137,.25);padding:56px var(--pad) 40px}
+.fg{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:40px;font-size:.92rem}
+.fg h4{margin:0 0 12px;font-weight:600}.fg a{display:block;text-decoration:none;color:var(--stone);padding:3px 0}.fg a:hover{color:var(--ivory)}
+.fg p{color:var(--stone);font-size:.9rem}
+@media(max-width:860px){
+#nb{display:block}#nl{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;align-items:flex-start;gap:0;background:var(--basalt);padding:12px var(--pad) 24px}
+#nl.open{display:flex}#nl a{padding:12px 0;width:100%;font-size:1.05rem}#nl a.btn{width:auto;margin-top:12px}
+header.op{background:var(--basalt)}
+.hc{grid-template-columns:1fr}.drop{display:none}
+.gap{grid-template-columns:1fr;gap:8px}.gap::before,.gap::after{display:none}.gap div{padding:0 0 24px 40px;border-left:2px dashed rgba(166,157,137,.5);margin-left:9px}.gap div::before{left:-11px}.gap div:first-child{border-left:2px solid var(--ochre)}
+.pf{grid-template-columns:1fr}.panel{top:68px;z-index:5;background:var(--basalt);padding:12px 0 10px;margin:0 calc(var(--pad)*-1);padding-inline:var(--pad)}
+.trk{flex-direction:row;height:10px}.st{margin-top:10px;min-height:2.8em;font-size:.88rem}
+.steps li{min-height:46vh}
+.rp,.fd,.fg{grid-template-columns:1fr}
+.bars div{grid-template-columns:1fr 60px}.bars .t{grid-column:1/-1;grid-row:2}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition-duration:.01ms!important}.hero video{transform:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="hd"><div class="nv">
+<a class="logo" href="#top" aria-label="FURMA home">FURMA</a>
+<button id="nb" aria-expanded="false" aria-controls="nl">Menu</button>
+<nav id="nl" aria-label="Primary">
+<a href="#problem">Platform</a><a href="#proof">Proof of Restoration</a><a href="#how">How It Works</a><a href="#impact">Impact</a><a href="#about">About</a><a class="btn p" href="#start">Get Started</a>
+</nav></div></header>
+
+<main id="main">
+<!--
+ HERO VIDEO — REPLACE HERE.
+ Swap the src of the <source> below (or add a <source type="video/webm"> before it for WebM).
+ In the downloadable kit this is assets/video/hero.mp4 and assets/video/hero.jpg (poster).
+ If the file is missing or fails to load, the poster and the earth-toned gradient behind it show instead.
+ Reduced-motion users get the poster only; the video is never played.
+-->
+<section class="hero" id="top" aria-label="FURMA introduction">
+<video id="bgv" muted loop playsinline preload="metadata" poster="assets/video/hero.jpg" aria-hidden="true" tabindex="-1"><source src="assets/video/hero.mp4" type="video/mp4"></video>
+<canvas id="pt" aria-hidden="true"></canvas>
+<div class="hc">
+<div>
+<h1>Infrastructure deserves more than promises. It deserves proof.</h1>
+<p>FURMA connects communities, institutions, technicians, independent verifiers, and funders to make public infrastructure restoration transparent, accountable, and verifiable.</p>
+<div class="ac"><a class="btn p" href="#problem">Explore the Platform</a><a class="btn" href="#how">How It Works</a></div>
+</div>
+<div class="drop" aria-hidden="true"><svg viewBox="0 0 200 260"><defs>
+<radialGradient id="g1" cx="38%" cy="62%" r="70%"><stop offset="0" stop-color="#b9d3cb"/><stop offset=".55" stop-color="#5f8a80"/><stop offset="1" stop-color="#1f3a36"/></radialGradient>
+<radialGradient id="g2" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+<path d="M100 8C100 8 20 108 20 162a80 80 0 0 0 160 0C180 108 100 8 100 8Z" fill="url(#g1)"/>
+<ellipse cx="64" cy="150" rx="13" ry="34" transform="rotate(14 64 150)" fill="url(#g2)"/>
+<path d="M60 205q40 22 82-8" fill="none" stroke="#dff0ea" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/></svg></div>
+</div>
+</section>
+
+<section class="band" id="problem"><div class="wrap">
+<h2>Reporting a break is the easy part.</h2>
+<p class="muted" style="margin-top:24px">A report records that something is broken. It doesn’t bind anyone to fix it, and it doesn’t show that it was fixed. The accountability gap sits in the three steps after it.</p>
+<div class="gap">
+<div><h3>Report</h3><p>A community member says a water point has failed.</p></div>
+<div><h3>Accept responsibility</h3><p>Someone with authority has to own the incident by name.</p></div>
+<div><h3>Repair</h3><p>A technician does the work and says it’s done.</p></div>
+<div><h3>Prove restoration</h3><p>Someone independent confirms the water is actually flowing.</p></div>
+</div>
+<p class="gapnote">Without the last step, “repaired” is only a claim.</p>
+</div></section>
+
+<section id="proof"><div class="wrap">
+<h2>Proof of Restoration</h2>
+<p class="muted" style="margin-top:24px">Seven steps. Everything before the sixth is a claim. Scroll to follow an incident from broken to proven.</p>
+<div class="pf">
+<div class="panel" aria-live="polite"><div class="trk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="st" id="st"><b>Claimed</b>Not yet confirmed by anyone independent.</div></div>
+<ol class="steps" id="steps">
+<li class="a"><small>Step 1</small><h3>Report</h3><p>A resident reports a failed water point with its location and photos.</p></li>
+<li><small>Step 2</small><h3>Corroborate</h3><p>Other residents or signals confirm the report, so a single account never decides an incident alone.</p></li>
+<li><small>Step 3</small><h3>Accept responsibility</h3><p>The responsible institution formally takes the incident. From here, a named body is accountable.</p></li>
+<li><small>Step 4</small><h3>Assign technician</h3><p>The institution assigns a technician to the repair.</p></li>
+<li><small>Step 5</small><h3>Submit repair evidence</h3><p>The technician submits evidence of the work. This is a claim. It is not yet a result.</p></li>
+<li class="k"><small>Step 6 — the step that counts</small><h3>Independently verify restoration</h3><p>A verifier who is neither the technician nor the institution confirms that service has actually returned at the site.</p></li>
+<li class="k"><small>Step 7</small><h3>Close or dispute</h3><p>Verified: the incident closes. Not verified: it is disputed and stays open.</p></li>
+</ol></div></div></section>
+
+<section class="band" id="how"><div class="wrap">
+<h2>Five roles. One shared record.</h2>
+<div class="tabs" role="tablist" aria-label="Roles" id="tabs"></div>
+<div class="rp" role="tabpanel" id="rp" aria-live="polite"></div>
+</div></section>
+
+<section id="funding"><div class="wrap">
+<h2>Funding follows verification.</h2>
+<p class="muted" style="margin-top:24px">FURMA keeps transparent records on Solana and ties funding to conditions. The record shows what was decided and when. It can’t prove water is flowing. The independent verifier does that.</p>
+<div class="fd">
+<div id="cd" role="group" aria-label="Release conditions (demonstration)"></div>
+<div class="es" id="es"><span class="muted" style="font-size:.88rem">Demonstration escrow</span><div class="bar"><i></i></div><strong id="es1">Held</strong><small id="es2"></small></div>
+</div></div></section>
+
+<section class="band" id="impact"><div class="wrap">
+<h2>What accountability looks like, measured.</h2>
+<span class="dm">Demonstration data. These are not real results.</span>
+<div class="bars" id="bars" role="img" aria-label="Demonstration funnel: 40 reported, 31 accepted, 22 repair claims, 15 independently verified."></div>
+<p class="gapn" id="gapn"></p>
+</div></section>
+
+<section class="cta" id="start" aria-labelledby="cth"><div class="wrap">
+<h2 id="cth">Let’s make infrastructure accountability measurable.</h2>
+<a class="btn p" href="mailto:hello@furma.example?subject=FURMA">Talk to the FURMA team</a>
+</div></section>
+</main>
+
+<footer id="about"><div class="fg">
+<div><div class="logo" style="display:inline-block;margin-bottom:14px">FURMA</div><p>A public infrastructure accountability platform, starting with community water in Ethiopia. A repair is complete only when someone independent has proven it.</p></div>
+<div><h4>Product</h4><a href="#problem">Platform</a><a href="#proof">Proof of Restoration</a><a href="#how">How It Works</a><a href="#funding">Funding</a></div>
+<div><h4>Company</h4><a href="#impact">Impact</a><a href="#about">About</a><a href="#start">Get Started</a></div>
+</div></footer>
+
+<script>
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const hd=$('#hd'),nb=$('#nb'),nl=$('#nl');
+addEventListener('scroll',()=>hd.classList.toggle('sc',scrollY>40),{passive:true});
+const tg=o=>{nb.setAttribute('aria-expanded',o);nl.classList.toggle('open',o);hd.classList.toggle('op',o)};
+nb.onclick=()=>tg(nb.getAttribute('aria-expanded')!=='true');$$('#nl a').forEach(a=>a.addEventListener('click',()=>tg(false)));
+addEventListener('keydown',e=>e.key==='Escape'&&tg(false));
+/* video + depth */
+const hero=$('.hero'),v=$('#bgv');
+v.addEventListener('error',()=>v.remove(),true);
+if(!rm){v.play().catch(()=>{});let r=0;hero.addEventListener('pointermove',e=>{if(r)return;r=requestAnimationFrame(()=>{r=0;const b=hero.getBoundingClientRect();hero.style.setProperty('--mx',((e.clientX-b.left)/b.width*2-1).toFixed(3));hero.style.setProperty('--my',((e.clientY-b.top)/b.height*2-1).toFixed(3))})});
+hero.addEventListener('pointerleave',()=>{hero.style.setProperty('--mx',0);hero.style.setProperty('--my',0)})}
+else v.pause();
+/* particles: only on capable devices */
+const cv=$('#pt');
+if(!rm&&(navigator.hardwareConcurrency||4)>=4){const c=cv.getContext('2d');let W,H,P=[],on=0;
+const rs=()=>{W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight};rs();addEventListener('resize',rs);
+for(let i=0;i<34;i++)P.push({x:Math.random(),y:Math.random(),s:.5+Math.random()*1.6,v:.00005+Math.random()*.00012});
+const f=()=>{if(!on)return;c.clearRect(0,0,W,H);c.fillStyle='rgba(239,232,214,.35)';P.forEach(p=>{p.y-=p.v*16;p.x+=Math.sin(p.y*9)*.0004;if(p.y<0)p.y=1;c.beginPath();c.arc(p.x*W,p.y*H,p.s,0,6.3);c.fill()});requestAnimationFrame(f)};
+new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on)f()}).observe(hero)}
+/* proof of restoration */
+const li=$$('#steps li'),tk=$$('.trk i'),st=$('#st');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const n=li.indexOf(e.target);
+li.forEach((l,i)=>l.classList.toggle('a',i===n));tk.forEach((t,i)=>{t.classList.toggle('on',i<=n);t.classList.toggle('v',i>=5)});
+const m=n<5?['Claimed','Not yet confirmed by anyone independent.']:n==5?['Verification','The only step that counts as proof.']:['Resolved','Closed if verified. Disputed if not.'];
+st.classList.toggle('v',n>=5);st.innerHTML='<b>'+m[0]+'</b>'+m[1]}),{rootMargin:'-42% 0px -42% 0px'});
+li.forEach(l=>io.observe(l));tk[0].classList.add('on');
+/* roles */
+const R=[['Citizens','Report broken water points and corroborate what others report.','Give the first signal and confirm it on the ground.','Declare a repair complete.'],
+['Institutions','Accept responsibility for incidents they own.','Take an incident by name and assign a technician.','Close an incident without verification.'],
+['Technicians','Carry out repairs and submit evidence of the work.','Do the repair and document it.','Verify their own work.'],
+['Independent verifiers','Confirm that service has actually returned.','Verify restoration and, if it hasn’t, dispute the incident.','Be the technician or the responsible institution on the same incident.'],
+['Funders','Support infrastructure outcomes that have been verified.','Fund conditionally and follow the record.','Release funds against unverified repairs.']];
+const tb=$('#tabs'),rp=$('#rp');
+const sel=i=>{[...tb.children].forEach((b,j)=>b.setAttribute('aria-selected',j===i));const r=R[i];rp.innerHTML='<div><h3>'+r[0]+'</h3><p>'+r[1]+'</p></div><dl><dt>What they do</dt><dd>'+r[2]+'</dd><dt>What they can’t do</dt><dd>'+r[3]+'</dd></dl>'};
+R.forEach((r,i)=>{const b=document.createElement('button');b.role='tab';b.textContent=r[0];b.onclick=()=>sel(i);tb.append(b)});sel(0);
+/* funding */
+const C=['Repair evidence submitted','Independent verifier confirms service is restored','No open dispute'],cd=$('#cd'),es=$('#es'),S=[];
+C.forEach((t,i)=>{const b=document.createElement('button');b.className='sw';b.role='switch';b.setAttribute('aria-checked','false');b.textContent=t;b.onclick=()=>{S[i]=!S[i];b.setAttribute('aria-checked',S[i]);up()};cd.append(b)});
+function up(){const n=S.filter(Boolean).length,ok=n===C.length;es.classList.toggle('r',ok);es.querySelector('i').style.width=n/C.length*100+'%';
+$('#es1').textContent=ok?'Released':'Held';$('#es2').textContent=ok?'All 3 conditions are met, so the funds are released.':n+' of 3 conditions met. Funds stay in escrow until every condition is satisfied.'}up();
+/* impact: demonstration data */
+const D=[['Reported',40,''],['Responsibility accepted',31,''],['Repair evidence submitted',22,'cl'],['Independently verified',15,'vf']];
+$('#bars').innerHTML=D.map(d=>'<div><span>'+d[0]+'</span><span class="t"><i class="'+d[2]+'" data-w="'+d[1]/40*100+'"></i></span><output>'+d[1]+' of 40</output></div>').join('');
+$('#gapn').textContent=(D[2][1]-D[3][1])+' repairs claimed. Not yet proven.';
+new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){$$('#bars i').forEach(i=>i.style.width=i.dataset.w+'%');o.disconnect()}},{threshold:.3}).observe($('#bars'));
+if(rm)$$('#bars i').forEach(i=>i.style.width=i.dataset.w+'%');
+</script>
+</body>
+</html>
