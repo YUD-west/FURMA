@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react';
 import { api } from '../../services/api';
 import { mobileService } from '../../services/mobile';
 import { solanaService } from '../../services/solana';
+import { useTranslation } from '../../i18n';
 import type { Incident } from '../../types';
 
 export function VerifierPortal() {
+  const { t, isRtl } = useTranslation();
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [flowRate, setFlowRate] = useState(14.5);
   const [videoUrl] = useState('/assets/evidence/water-flowing-continuous-60s.mp4');
@@ -65,10 +67,10 @@ export function VerifierPortal() {
         setSolanaReceipt({ signature: receipt.signature, explorerUrl: receipt.explorerUrl });
       }
 
-      setMessage(res.message || (isRestored ? 'Restoration verified and published to Solana Devnet!' : 'Dispute recorded!'));
+      setMessage(res.message || (isRestored ? t.verifier.solanaAttestationConfirmed : t.verifier.disputeRecordedTitle));
       loadIncidents();
     } catch {
-      setMessage('Failed to submit verification.');
+      setMessage(t.common.error);
     } finally {
       setSubmitting(false);
     }
@@ -80,21 +82,40 @@ export function VerifierPortal() {
 
   return (
     <div className="wrap" style={{ paddingTop: '100px' }}>
-      <h2>Independent Verifier Mobile Portal</h2>
+      <h2>{t.verifier.title}</h2>
       <p className="muted" style={{ marginTop: '12px' }}>
-        Step 6: The step that counts. Physical ground-truth verification using field video & GPS validation.
+        {t.verifier.subtitle}
       </p>
 
       {/* Anti-collusion banner */}
-      <div style={{ marginTop: '20px', padding: '16px 20px', background: 'rgba(141,181,171,.12)', borderLeft: '4px solid var(--water)', borderRadius: '2px' }}>
-        <strong style={{ color: 'var(--water)' }}>Anti-Collusion Invariant Enforced:</strong>
+      <div
+        style={{
+          marginTop: '20px',
+          padding: '16px 20px',
+          background: 'rgba(141,181,171,.12)',
+          borderLeft: isRtl ? 'none' : '4px solid var(--water)',
+          borderRight: isRtl ? '4px solid var(--water)' : 'none',
+          borderRadius: '2px',
+        }}
+      >
+        <strong style={{ color: 'var(--water)' }}>{t.verifier.antiCollusionTitle}</strong>
         <p style={{ fontSize: '.9rem', margin: '4px 0 0', color: 'var(--stone)' }}>
-          You are authenticated as an authorized independent third-party auditor. You are neither the assigned technician nor the managing utility for these water points.
+          {t.verifier.antiCollusionDesc}
         </p>
       </div>
 
       {message && (
-        <div style={{ marginTop: '20px', padding: '12px 16px', background: 'rgba(141,181,171,.15)', borderLeft: '4px solid var(--water)', color: 'var(--water)', borderRadius: '2px' }}>
+        <div
+          style={{
+            marginTop: '20px',
+            padding: '12px 16px',
+            background: 'rgba(141,181,171,.15)',
+            borderLeft: isRtl ? 'none' : '4px solid var(--water)',
+            borderRight: isRtl ? '4px solid var(--water)' : 'none',
+            color: 'var(--water)',
+            borderRadius: '2px',
+          }}
+        >
           {message}
         </div>
       )}
@@ -102,7 +123,7 @@ export function VerifierPortal() {
       <div style={{ marginTop: '32px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
         {pendingIncidents.length === 0 ? (
           <div style={{ background: 'var(--earth)', padding: '28px', borderRadius: '4px', border: '1px solid var(--clay)' }}>
-            <p className="muted">No repairs currently awaiting independent verification.</p>
+            <p className="muted">{t.verifier.noRepairsAwaiting}</p>
           </div>
         ) : (
           pendingIncidents.map((inc) => {
@@ -114,10 +135,10 @@ export function VerifierPortal() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
                   <div>
                     <span style={{ fontSize: '.85rem', color: isVerified ? 'var(--water)' : isDisputed ? 'var(--ochre)' : 'var(--ochre)' }}>
-                      {isVerified ? '✓ Verified: Water is Flowing' : isDisputed ? '⚠️ Disputed: Water Not Flowing' : 'Field Inspection Required (Step 6)'}
+                      {isVerified ? t.verifier.verifiedWaterFlowing : isDisputed ? t.verifier.disputedWaterNotFlowing : t.verifier.fieldInspectionRequired}
                     </span>
                     <h3 style={{ marginTop: '6px' }}>{inc.waterPointName}</h3>
-                    <p className="muted" style={{ margin: '4px 0' }}>Ticket: {inc.ticketNumber} • Claimed by: {inc.assignedTechName || 'Technician'}</p>
+                    <p className="muted" style={{ margin: '4px 0' }}>{t.common.ticket}: <span className="ltr-val">{inc.ticketNumber}</span> • {inc.assignedTechName || t.nav.technician}</p>
                   </div>
                   <span
                     style={{
@@ -129,15 +150,15 @@ export function VerifierPortal() {
                       color: isVerified ? 'var(--water)' : 'var(--ochre)',
                     }}
                   >
-                    {inc.status}
+                    {isVerified ? t.statuses.verified : isDisputed ? t.statuses.disputed : t.statuses.repairClaimed}
                   </span>
                 </div>
 
                 <div style={{ margin: '20px 0', padding: '16px', background: 'var(--basalt)', border: '1px solid var(--clay)', borderRadius: '2px' }}>
-                  <div style={{ fontSize: '.85rem', color: 'var(--stone)' }}>Technician Claim:</div>
+                  <div style={{ fontSize: '.85rem', color: 'var(--stone)' }}>{t.verifier.technicianClaimLabel}:</div>
                   <p style={{ margin: '6px 0', fontSize: '.9rem' }}>{inc.repairEvidence?.workDescription || 'Repair claim logged.'}</p>
-                  <div style={{ fontSize: '.8rem', color: 'var(--stone)', fontFamily: 'monospace' }}>
-                    Claim Hash: {inc.repairEvidence?.evidenceHashSha256 || 'N/A'}
+                  <div className="ltr-val" style={{ fontSize: '.8rem', color: 'var(--stone)', fontFamily: 'monospace' }}>
+                    {t.verifier.claimHashLabel}: {inc.repairEvidence?.evidenceHashSha256 || 'N/A'}
                   </div>
                 </div>
 
@@ -146,19 +167,20 @@ export function VerifierPortal() {
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px', marginBottom: '20px' }}>
                       <div>
                         <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>
-                          Measured Flow Rate (Liters / Minute)
+                          {t.verifier.measuredFlowRateLabel}
                         </label>
                         <input
                           type="number"
                           step="0.1"
                           value={flowRate}
                           onChange={(e) => setFlowRate(parseFloat(e.target.value))}
+                          className="ltr-val"
                           style={{ width: '100%', padding: '10px 14px', background: 'var(--basalt)', border: '1px solid var(--clay)', color: 'var(--ivory)', borderRadius: '2px' }}
                         />
                       </div>
                       <div>
                         <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>
-                          Physical Proximity Validation (GPS)
+                          {t.verifier.gpsProximityValidationLabel}
                         </label>
                         <button
                           type="button"
@@ -166,7 +188,7 @@ export function VerifierPortal() {
                           style={{ width: '100%', padding: '10px 14px', fontSize: '.88rem', borderColor: proximityVerified ? 'var(--water)' : 'var(--clay)', color: proximityVerified ? 'var(--water)' : 'var(--ivory)' }}
                           onClick={handleVerifyGpsProximity}
                         >
-                          {proximityVerified ? `✓ Verified: In field proximity (${liveGps?.lat.toFixed(4)}, ${liveGps?.lng.toFixed(4)})` : '📍 Test Device GPS Proximity'}
+                          {proximityVerified ? `✓ ${t.verifier.inFieldProximityVerified} (${liveGps?.lat.toFixed(4)}, ${liveGps?.lng.toFixed(4)})` : t.verifier.testDeviceGpsButton}
                         </button>
                       </div>
                     </div>
@@ -174,7 +196,7 @@ export function VerifierPortal() {
                     {/* Android Mobile Video Recording */}
                     <div style={{ marginBottom: '20px' }}>
                       <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>
-                        Record / Upload Flowing Water Proof Video (Camera)
+                        {t.verifier.recordVideoProofLabel}
                       </label>
                       <input
                         type="file"
@@ -189,14 +211,14 @@ export function VerifierPortal() {
                       />
                       {capturedVideoName && (
                         <div style={{ fontSize: '.8rem', color: 'var(--water)', marginTop: '4px' }}>
-                          ✓ Attached Video: {capturedVideoName}
+                          {t.verifier.videoAttached}: {capturedVideoName}
                         </div>
                       )}
                     </div>
 
                     <div style={{ marginBottom: '24px' }}>
                       <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>
-                        Field Verification Notes
+                        {t.verifier.fieldNotesLabel}
                       </label>
                       <textarea
                         rows={2}
@@ -213,7 +235,7 @@ export function VerifierPortal() {
                         disabled={submitting}
                         onClick={() => handleVerify(inc.id, true)}
                       >
-                        {submitting ? 'Submitting...' : '✓ Confirm Restoration (Water is Flowing)'}
+                        {submitting ? t.common.submitting : t.verifier.confirmRestorationButton}
                       </button>
                       <button
                         className="btn"
@@ -221,27 +243,27 @@ export function VerifierPortal() {
                         disabled={submitting}
                         onClick={() => handleVerify(inc.id, false)}
                       >
-                        Dispute Claim (Water Not Restored)
+                        {t.verifier.disputeClaimButton}
                       </button>
                     </div>
                   </div>
                 ) : (
                   <div style={{ padding: '16px', background: 'var(--basalt)', border: '1px solid var(--clay)', borderRadius: '2px' }}>
                     <div style={{ color: isVerified ? 'var(--water)' : 'var(--ochre)', fontWeight: 600 }}>
-                      {isVerified ? 'Independent Attestation Recorded:' : 'Dispute Recorded:'}
+                      {isVerified ? t.verifier.independentAttestationRecorded : t.verifier.disputeRecordedTitle}
                     </div>
                     <p style={{ margin: '6px 0', fontSize: '.9rem' }}>
-                      Verified by: {inc.verification?.verifierName} • Flow Rate: {inc.verification?.flowRateLitersPerMin} L/min
+                      {t.verifier.verifiedByLabel}: {inc.verification?.verifierName} • {t.verifier.flowRateLabel}: <span className="ltr-val">{inc.verification?.flowRateLitersPerMin} {t.common.litersPerMin}</span>
                     </p>
                     <p style={{ margin: '4px 0', fontSize: '.85rem', color: 'var(--stone)' }}>
-                      Notes: {inc.verification?.notes}
+                      {t.common.notes}: {inc.verification?.notes}
                     </p>
                     {solanaReceipt && (
                       <div style={{ marginTop: '12px', padding: '10px 14px', background: 'rgba(93,173,226,0.1)', border: '1px solid var(--water)', borderRadius: '2px' }}>
                         <div style={{ fontSize: '.8rem', color: 'var(--water)', fontWeight: 600 }}>
-                          ⚡ Solana Devnet Attestation Confirmed
+                          {t.verifier.solanaAttestationConfirmed}
                         </div>
-                        <div style={{ fontSize: '.75rem', fontFamily: 'monospace', color: 'var(--ivory)', marginTop: '4px', wordBreak: 'break-all' }}>
+                        <div className="ltr-val" style={{ fontSize: '.75rem', fontFamily: 'monospace', color: 'var(--ivory)', marginTop: '4px', wordBreak: 'break-all' }}>
                           Sig: {solanaReceipt.signature}
                         </div>
                         <a
@@ -250,7 +272,7 @@ export function VerifierPortal() {
                           rel="noopener noreferrer"
                           style={{ display: 'inline-block', marginTop: '6px', fontSize: '.8rem', color: 'var(--water)', textDecoration: 'underline' }}
                         >
-                          View Transaction on Solana Explorer (Devnet) ↗
+                          {t.verifier.viewOnSolanaExplorer}
                         </a>
                       </div>
                     )}

@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../services/api';
 import { solanaService } from '../../services/solana';
+import { useTranslation } from '../../i18n';
 import type { EscrowFunding } from '../../types';
 
 export function FunderPortal() {
+  const { t, isRtl } = useTranslation();
   const [escrows, setEscrows] = useState<EscrowFunding[]>([]);
   const [solanaReceipt, setSolanaReceipt] = useState<{ signature: string; explorerUrl: string } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -26,7 +28,7 @@ export function FunderPortal() {
     try {
       const res = await api.releaseEscrow(escrowId);
       if (res.error) {
-        setMessage(`Release Blocked: ${res.error}`);
+        setMessage(`${t.funder.releaseBlockedPrefix}: ${res.error}`);
       } else {
         // Record release on Solana Devnet
         const receipt = await solanaService.recordEscrowDisbursement({
@@ -38,11 +40,11 @@ export function FunderPortal() {
           timestamp: new Date().toISOString(),
         });
         setSolanaReceipt({ signature: receipt.signature, explorerUrl: receipt.explorerUrl });
-        setMessage(res.message || 'Milestone escrow successfully released on Solana Devnet!');
+        setMessage(res.message || t.funder.solanaReleaseSuccess);
         loadFunding();
       }
     } catch {
-      setMessage('Network error during escrow disbursement.');
+      setMessage(t.common.error);
     } finally {
       setReleasing(false);
     }
@@ -50,9 +52,9 @@ export function FunderPortal() {
 
   return (
     <div className="wrap" style={{ paddingTop: '100px' }}>
-      <h2>Funder & Escrow Capital Portal</h2>
+      <h2>{t.funder.title}</h2>
       <p className="muted" style={{ marginTop: '12px' }}>
-        Step 7: Conditional milestone escrow disbursement tied to on-chain verified restoration.
+        {t.funder.subtitle}
       </p>
 
       {message && (
@@ -61,7 +63,8 @@ export function FunderPortal() {
             marginTop: '20px',
             padding: '12px 16px',
             background: message.includes('Blocked') ? 'rgba(192,146,79,.15)' : 'rgba(141,181,171,.15)',
-            borderLeft: `4px solid ${message.includes('Blocked') ? 'var(--ochre)' : 'var(--water)'}`,
+            borderLeft: isRtl ? 'none' : `4px solid ${message.includes('Blocked') ? 'var(--ochre)' : 'var(--water)'}`,
+            borderRight: isRtl ? `4px solid ${message.includes('Blocked') ? 'var(--ochre)' : 'var(--water)'}` : 'none',
             color: message.includes('Blocked') ? 'var(--ochre)' : 'var(--water)',
             borderRadius: '2px',
           }}
@@ -79,11 +82,11 @@ export function FunderPortal() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
                 <div>
                   <span style={{ fontSize: '.85rem', color: isReleased ? 'var(--water)' : 'var(--ochre)' }}>
-                    Conditional Milestone Escrow Contract
+                    {t.funder.milestoneEscrowContract}
                   </span>
-                  <h3 style={{ marginTop: '6px' }}>Ambo Kebele 02 Rehabilitation Grant</h3>
+                  <h3 style={{ marginTop: '6px' }}>{t.funder.grantTitle}</h3>
                   <p className="muted" style={{ margin: '4px 0' }}>
-                    Locked Amount: <strong style={{ color: 'var(--ivory)' }}>{escrow.amountSol} SOL</strong> ($4,250 USD) • Funder: {escrow.funderName}
+                    {t.funder.lockedAmountLabel}: <strong className="ltr-val" style={{ color: 'var(--ivory)' }}>{escrow.amountSol} SOL</strong> ($4,250 USD) • {t.funder.funderLabel}: {escrow.funderName}
                   </p>
                 </div>
                 <span
@@ -96,21 +99,21 @@ export function FunderPortal() {
                     color: isReleased ? 'var(--water)' : 'var(--ochre)',
                   }}
                 >
-                  {isReleased ? 'FUNDS RELEASED' : 'HELD IN ESCROW'}
+                  {isReleased ? t.funder.fundsReleasedBadge : t.funder.heldInEscrowBadge}
                 </span>
               </div>
 
               <div style={{ marginTop: '24px', borderTop: '1px solid var(--clay)', paddingTop: '20px' }}>
-                <h4>Milestone Release Conditions:</h4>
-                <ul style={{ margin: '14px 0 24px', paddingLeft: '20px', color: 'var(--stone)', lineHeight: 1.8 }}>
+                <h4>{t.funder.milestoneConditionsTitle}</h4>
+                <ul style={{ margin: '14px 0 24px', paddingLeft: isRtl ? 0 : '20px', paddingRight: isRtl ? '20px' : 0, color: 'var(--stone)', lineHeight: 1.8 }}>
                   <li style={{ color: escrow.conditions?.repairClaimSubmitted ? 'var(--water)' : 'var(--stone)' }}>
-                    {escrow.conditions?.repairClaimSubmitted ? '✓' : '○'} Step 5: Technician repair evidence & parts receipt submitted
+                    {escrow.conditions?.repairClaimSubmitted ? '✓' : '○'} {t.funder.condRepairEvidence}
                   </li>
                   <li style={{ color: escrow.conditions?.independentlyVerified ? 'var(--water)' : 'var(--stone)' }}>
-                    {escrow.conditions?.independentlyVerified ? '✓' : '○'} Step 6: Independent third-party proof of flowing water verified
+                    {escrow.conditions?.independentlyVerified ? '✓' : '○'} {t.funder.condIndependentProof}
                   </li>
                   <li style={{ color: escrow.conditions?.noOpenDisputes ? 'var(--water)' : 'var(--stone)' }}>
-                    {escrow.conditions?.noOpenDisputes ? '✓' : '○'} Step 7: Zero open community or verifier disputes
+                    {escrow.conditions?.noOpenDisputes ? '✓' : '○'} {t.funder.condZeroDisputes}
                   </li>
                 </ul>
 
@@ -120,12 +123,12 @@ export function FunderPortal() {
                     disabled={releasing}
                     onClick={() => handleRelease(escrow.id)}
                   >
-                    {releasing ? 'Executing Solana Release...' : 'Execute Conditional Escrow Release'}
+                    {releasing ? t.funder.executingSolanaRelease : t.funder.executeReleaseButton}
                   </button>
                 ) : (
                   <div>
                     <div style={{ padding: '12px 16px', background: 'var(--basalt)', borderRadius: '2px', fontSize: '.85rem', color: 'var(--water)' }}>
-                      ✓ Escrow released and incident closed. Devnet Signature: {solanaReceipt?.signature || escrow.releaseTxSignature || '5J4...8kP'}
+                      ✓ {t.funder.solanaReleaseSuccess} Devnet Sig: <span className="ltr-val">{solanaReceipt?.signature || escrow.releaseTxSignature || '5J4...8kP'}</span>
                     </div>
                     {solanaReceipt && (
                       <div style={{ marginTop: '10px' }}>
@@ -135,7 +138,7 @@ export function FunderPortal() {
                           rel="noopener noreferrer"
                           style={{ fontSize: '.82rem', color: 'var(--water)', textDecoration: 'underline' }}
                         >
-                          View Escrow Release Transaction on Solana Explorer (Devnet) ↗
+                          {t.funder.viewReleaseOnSolana}
                         </a>
                       </div>
                     )}

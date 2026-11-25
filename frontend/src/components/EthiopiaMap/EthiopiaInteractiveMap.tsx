@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { useTranslation } from '../../i18n';
 import {
   geoService,
   type GeoSearchResult,
@@ -30,6 +31,7 @@ export function EthiopiaInteractiveMap({
   onSelectLocation,
   height = '620px',
 }: EthiopiaMapProps) {
+  const { t, isRtl } = useTranslation();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
@@ -170,7 +172,7 @@ export function EthiopiaInteractiveMap({
             <strong style="color: #2b251c; font-size: 1rem;">${div.name} (${div.level})</strong>
             <p style="margin: 4px 0; font-size: .85rem; color: #555;">${div.localNameAmharic || ''} ${div.localNameOromo ? '• ' + div.localNameOromo : ''}</p>
             <div style="font-size: .75rem; color: #888; border-top: 1px solid #ddd; padding-top: 4px; margin-top: 6px;">
-              Source: ${div.code} • UN OCHA COD-AB
+              ${t.map.sourceLabel}: ${div.code} • UN OCHA COD-AB
             </div>
           </div>
         `);
@@ -178,7 +180,7 @@ export function EthiopiaInteractiveMap({
         rect.addTo(adminLayerRef.current!);
       }
     });
-  }, [adminDivisions, showAdminBoundaries]);
+  }, [adminDivisions, showAdminBoundaries, t]);
 
   // 4. Render Geographic Features (Hydrology, Mountains, Health Facilities)
   useEffect(() => {
@@ -207,13 +209,13 @@ export function EthiopiaInteractiveMap({
         <div style="font-family: inherit; color: #1a1712; padding: 4px;">
           <strong style="color: #2b251c; font-size: .95rem;">${feat.name}</strong>
           <div style="font-size: .8rem; color: #666; margin: 2px 0;">${feat.category.replace('_', ' ')} • ${feat.localName || ''}</div>
-          <div style="font-size: .75rem; color: #888; margin-top: 4px;">Source: ${feat.source}</div>
+          <div style="font-size: .75rem; color: #888; margin-top: 4px;">${t.map.sourceLabel}: ${feat.source}</div>
         </div>
       `);
 
       marker.addTo(featuresLayerRef.current!);
     });
-  }, [geoFeatures, showHydrology, showFacilities]);
+  }, [geoFeatures, showHydrology, showFacilities, t]);
 
   // 5. Render FURMA Water Points with Status Badges
   useEffect(() => {
@@ -314,17 +316,17 @@ export function EthiopiaInteractiveMap({
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
             <span style="font-size: .75rem; color: #888; font-weight: 600;">${wp.code}</span>
             <span style="font-size: .72rem; padding: 2px 6px; border-radius: 2px; font-weight: 600; background: ${isBroken ? 'rgba(192,146,79,.2)' : 'rgba(93,173,226,.2)'}; color: ${isBroken ? '#c0924f' : '#2980b9'};">
-              ${isBroken ? 'REPAIR NEEDED' : 'OPERATIONAL'}
+              ${isBroken ? t.map.repairNeeded : t.map.operational}
             </span>
           </div>
           <h4 style="margin: 4px 0 6px; font-size: .95rem; color: #2b251c;">${wp.name}</h4>
           <div style="font-size: .82rem; color: #555; line-height: 1.4;">
             ${wp.hardwareType}<br />
-            <strong>Location:</strong> ${wp.kebele}, ${wp.woreda}, ${wp.region}
+            <strong>${t.common.location}:</strong> ${wp.kebele}, ${wp.woreda}, ${wp.region}
           </div>
           <div style="margin-top: 10px; display: flex; gap: 8px;">
             <a href="${directionsUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 4px 8px; font-size: .75rem; background: #2b251c; color: #e6ded1; text-decoration: none; border-radius: 2px;">
-              Directions ↗
+              ${t.map.directions}
             </a>
           </div>
         </div>
@@ -332,7 +334,7 @@ export function EthiopiaInteractiveMap({
 
       marker.addTo(markersLayerRef.current!);
     });
-  }, [initialWaterPoints, showWaterPoints, proximityRadiusKm, pickedLocation]);
+  }, [initialWaterPoints, showWaterPoints, proximityRadiusKm, pickedLocation, t]);
 
   // 6. Handle Search Submission / Keystroke
   const handleSearchChange = async (text: string) => {
@@ -447,10 +449,10 @@ export function EthiopiaInteractiveMap({
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
         <div>
           <h3 style={{ fontSize: '1.35rem', margin: 0, color: 'var(--ivory)' }}>
-            Ethiopia Geographic Discovery & Infrastructure System
+            {t.map.title}
           </h3>
           <p className="muted" style={{ fontSize: '.86rem', margin: '4px 0 0' }}>
-            Multi-source spatial intelligence powered by UN OCHA COD-AB, OpenStreetMap & Ministry of Water & Energy
+            {t.map.subtitle}
           </p>
         </div>
 
@@ -461,7 +463,7 @@ export function EthiopiaInteractiveMap({
             style={{ fontSize: '.8rem', padding: '6px 12px', borderColor: 'var(--clay)', color: 'var(--water)' }}
             onClick={() => setShowCoverageModal(true)}
           >
-            📋 Dataset Provenance & Coverage
+            📋 {t.map.coverageAssessmentButton}
           </button>
         </div>
       </div>
@@ -472,7 +474,7 @@ export function EthiopiaInteractiveMap({
           <div style={{ flex: 1, minWidth: '260px', position: 'relative' }}>
             <input
               type="text"
-              placeholder="Search Ethiopia by Region, Zone, Woreda, Kebele, River, Landmark or Lat,Lng..."
+              placeholder={t.map.searchPlaceholder}
               value={searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
               onFocus={() => searchResults.length > 0 && setShowSuggestions(true)}
@@ -487,8 +489,8 @@ export function EthiopiaInteractiveMap({
               }}
             />
             {isSearching && (
-              <span style={{ position: 'absolute', right: '14px', top: '12px', fontSize: '.8rem', color: 'var(--stone)' }}>
-                Searching...
+              <span style={{ position: 'absolute', [isRtl ? 'left' : 'right']: '14px', top: '12px', fontSize: '.8rem', color: 'var(--stone)' }}>
+                {t.map.searching}
               </span>
             )}
 
@@ -557,7 +559,7 @@ export function EthiopiaInteractiveMap({
             style={{ padding: '10px 16px', fontSize: '.85rem', borderColor: isPickerMode ? 'var(--water)' : 'var(--clay)', color: isPickerMode ? 'var(--water)' : 'var(--ivory)' }}
             onClick={() => setIsPickerMode(!isPickerMode)}
           >
-            {isPickerMode ? '📍 Pin Mode Active (Click Map)' : '📍 Drop Manual Pin'}
+            {isPickerMode ? t.map.pickerModeOn : t.map.pickerModeOff}
           </button>
 
           <button
@@ -566,7 +568,7 @@ export function EthiopiaInteractiveMap({
             style={{ padding: '10px 14px', fontSize: '.85rem' }}
             onClick={handleUseCurrentGps}
           >
-            🎯 Auto-GPS
+            🎯 {t.map.autoGps}
           </button>
         </div>
       </div>
@@ -586,14 +588,14 @@ export function EthiopiaInteractiveMap({
           fontSize: '.82rem',
         }}
       >
-        <span style={{ color: 'var(--stone)', fontWeight: 600 }}>Active Layers:</span>
+        <span style={{ color: 'var(--stone)', fontWeight: 600 }}>{t.map.layersTitle}:</span>
         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--ivory)', cursor: 'pointer' }}>
           <input
             type="checkbox"
             checked={showWaterPoints}
             onChange={(e) => setShowWaterPoints(e.target.checked)}
           />
-          💧 Water Infrastructure
+          💧 {t.map.layerWaterPoints}
         </label>
         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--ivory)', cursor: 'pointer' }}>
           <input
@@ -601,7 +603,7 @@ export function EthiopiaInteractiveMap({
             checked={showAdminBoundaries}
             onChange={(e) => setShowAdminBoundaries(e.target.checked)}
           />
-          🗺️ Administrative Boundaries
+          🗺️ {t.map.layerBoundaries}
         </label>
         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--ivory)', cursor: 'pointer' }}>
           <input
@@ -609,7 +611,7 @@ export function EthiopiaInteractiveMap({
             checked={showHydrology}
             onChange={(e) => setShowHydrology(e.target.checked)}
           />
-          🌊 Rivers & Lakes
+          🌊 {t.map.layerHydrology}
         </label>
         <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--ivory)', cursor: 'pointer' }}>
           <input
@@ -617,12 +619,12 @@ export function EthiopiaInteractiveMap({
             checked={showFacilities}
             onChange={(e) => setShowFacilities(e.target.checked)}
           />
-          🏥 Hospitals & Markets
+          🏥 {t.map.layerFacilities}
         </label>
 
         {/* Proximity Filter */}
-        <div style={{ display: 'flex', gap: '6px', alignItems: 'center', marginLeft: '8px' }}>
-          <span style={{ color: 'var(--stone)' }}>Proximity:</span>
+        <div style={{ display: 'flex', gap: '6px', alignItems: 'center', [isRtl ? 'marginRight' : 'marginLeft']: '8px' }}>
+          <span style={{ color: 'var(--stone)' }}>{t.map.proximity}:</span>
           {[null, 5, 15, 50].map((dist) => (
             <button
               key={dist ?? 'all'}
@@ -637,28 +639,28 @@ export function EthiopiaInteractiveMap({
               }}
               onClick={() => setProximityRadiusKm(dist)}
             >
-              {dist ? `${dist}km` : 'All'}
+              {dist ? `${dist}km` : t.map.proximityAll}
             </button>
           ))}
         </div>
 
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: '8px', alignItems: 'center' }}>
+        <div style={{ [isRtl ? 'marginRight' : 'marginLeft']: 'auto', display: 'flex', gap: '8px', alignItems: 'center' }}>
           <button
             type="button"
             className="btn"
             style={{ padding: '2px 8px', fontSize: '.75rem', borderColor: 'var(--clay)' }}
             onClick={() => mapInstanceRef.current?.flyTo(DEFAULT_ETHIOPIA_CENTER, 6)}
           >
-            🇪🇹 National View
+            🇪🇹 {t.map.nationalView}
           </button>
-          <span style={{ color: 'var(--stone)' }}>Basemap:</span>
+          <span style={{ color: 'var(--stone)' }}>{t.map.basemap}:</span>
           <button
             type="button"
             className="btn"
             style={{ padding: '2px 8px', fontSize: '.75rem', background: tileMode === 'DARK' ? 'var(--ivory)' : 'transparent', color: tileMode === 'DARK' ? 'var(--basalt)' : 'var(--ivory)' }}
             onClick={() => setTileMode('DARK')}
           >
-            Dark Matter
+            {t.map.tileDark}
           </button>
           <button
             type="button"
@@ -666,7 +668,7 @@ export function EthiopiaInteractiveMap({
             style={{ padding: '2px 8px', fontSize: '.75rem', background: tileMode === 'STREET' ? 'var(--ivory)' : 'transparent', color: tileMode === 'STREET' ? 'var(--basalt)' : 'var(--ivory)' }}
             onClick={() => setTileMode('STREET')}
           >
-            Humanitarian Street
+            {t.map.tileStreet}
           </button>
         </div>
       </div>
@@ -692,43 +694,44 @@ export function EthiopiaInteractiveMap({
             padding: '16px 20px',
             background: 'var(--basalt)',
             border: '1px solid var(--clay)',
-            borderLeft: '4px solid var(--water)',
+            borderLeft: isRtl ? '1px solid var(--clay)' : '4px solid var(--water)',
+            borderRight: isRtl ? '4px solid var(--water)' : '1px solid var(--clay)',
             borderRadius: '2px',
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px' }}>
             <div>
               <div style={{ fontSize: '.78rem', color: 'var(--water)', fontWeight: 600, textTransform: 'uppercase' }}>
-                {isGeocoding ? 'Resolving Ethiopian Administrative Hierarchy...' : `Reverse Geocoded Location (${pickedLocation.accuracyConfidence.replace('_', ' ')})`}
+                {isGeocoding ? t.map.resolvingHierarchy : `${t.map.reverseGeocodedLocation} (${pickedLocation.accuracyConfidence.replace('_', ' ')})`}
               </div>
               <h4 style={{ margin: '4px 0 8px', fontSize: '1.05rem', color: 'var(--ivory)' }}>
                 {pickedLocation.formattedAddress}
               </h4>
               <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', fontSize: '.84rem', color: 'var(--stone)' }}>
-                <span><strong>Region:</strong> {pickedLocation.hierarchy.region || 'N/A'}</span>
-                <span><strong>Zone / Sub-City:</strong> {pickedLocation.hierarchy.zone || 'Direct Woreda'}</span>
-                <span><strong>Woreda:</strong> {pickedLocation.hierarchy.woreda || 'N/A'}</span>
-                <span><strong>Kebele:</strong> {pickedLocation.hierarchy.kebele || 'Boundary Pending'}</span>
+                <span><strong>{t.map.regionLabel}:</strong> {pickedLocation.hierarchy.region || t.common.notAvailable}</span>
+                <span><strong>{t.map.zoneLabel}:</strong> {pickedLocation.hierarchy.zone || t.map.directWoreda}</span>
+                <span><strong>{t.map.woredaLabel}:</strong> {pickedLocation.hierarchy.woreda || t.common.notAvailable}</span>
+                <span><strong>{t.map.kebeleLabel}:</strong> {pickedLocation.hierarchy.kebele || t.map.boundaryPending}</span>
                 {pickedLocation.nearestLandmark && (
                   <span style={{ color: 'var(--ivory)' }}>
-                    📍 <strong>Nearby:</strong> {pickedLocation.nearestLandmark.name} ({pickedLocation.nearestLandmark.distanceMeters}m)
+                    📍 <strong>{t.map.nearbyLabel}:</strong> {pickedLocation.nearestLandmark.name} ({pickedLocation.nearestLandmark.distanceMeters}m)
                   </span>
                 )}
               </div>
 
               {pickedLocation.hierarchy.exceptionNote && (
                 <div style={{ fontSize: '.78rem', color: 'var(--ochre)', marginTop: '6px' }}>
-                  ℹ️ Administrative Structure Note: {pickedLocation.hierarchy.exceptionNote}
+                  ℹ️ {t.map.adminExceptionNote}: {pickedLocation.hierarchy.exceptionNote}
                 </div>
               )}
             </div>
 
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '.85rem', fontFamily: 'monospace', color: 'var(--ivory)' }}>
+            <div style={{ textAlign: isRtl ? 'left' : 'right' }}>
+              <div className="ltr-val" style={{ fontSize: '.85rem', fontFamily: 'monospace', color: 'var(--ivory)' }}>
                 {pickedLocation.coordinates.lat.toFixed(5)}° N, {pickedLocation.coordinates.lng.toFixed(5)}° E
               </div>
               <div style={{ fontSize: '.75rem', color: 'var(--stone)', marginTop: '2px' }}>
-                Source: {pickedLocation.datasetSource}
+                {t.map.sourceLabel}: {pickedLocation.datasetSource}
               </div>
             </div>
           </div>
@@ -765,56 +768,56 @@ export function EthiopiaInteractiveMap({
             onClick={(e) => e.stopPropagation()}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
-              <h3 style={{ margin: 0, fontSize: '1.25rem' }}>Ethiopia Geographic Coverage & Provenance</h3>
+              <h3 style={{ margin: 0, fontSize: '1.25rem' }}>{t.map.coverageAssessmentTitle}</h3>
               <button
                 type="button"
                 className="btn"
                 style={{ padding: '4px 10px', fontSize: '.85rem' }}
                 onClick={() => setShowCoverageModal(false)}
               >
-                ✕ Close
+                ✕ {t.common.close}
               </button>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '12px', marginBottom: '20px' }}>
               <div style={{ background: 'var(--basalt)', padding: '12px', borderRadius: '2px', textAlign: 'center' }}>
-                <div style={{ fontSize: '1.4rem', fontWeight: 600, color: 'var(--water)' }}>{coverageData.adm1RegionCount}</div>
-                <div style={{ fontSize: '.75rem', color: 'var(--stone)' }}>Regions & Cities</div>
+                <div className="ltr-val" style={{ fontSize: '1.4rem', fontWeight: 600, color: 'var(--water)' }}>{coverageData.adm1RegionCount}</div>
+                <div style={{ fontSize: '.75rem', color: 'var(--stone)' }}>{t.map.regionsAndCities}</div>
               </div>
               <div style={{ background: 'var(--basalt)', padding: '12px', borderRadius: '2px', textAlign: 'center' }}>
-                <div style={{ fontSize: '1.4rem', fontWeight: 600, color: 'var(--water)' }}>{coverageData.adm2ZoneCount}</div>
-                <div style={{ fontSize: '.75rem', color: 'var(--stone)' }}>Zones / Sub-Cities</div>
+                <div className="ltr-val" style={{ fontSize: '1.4rem', fontWeight: 600, color: 'var(--water)' }}>{coverageData.adm2ZoneCount}</div>
+                <div style={{ fontSize: '.75rem', color: 'var(--stone)' }}>{t.map.zonesSubCities}</div>
               </div>
               <div style={{ background: 'var(--basalt)', padding: '12px', borderRadius: '2px', textAlign: 'center' }}>
-                <div style={{ fontSize: '1.4rem', fontWeight: 600, color: 'var(--water)' }}>{coverageData.adm3WoredaCount}</div>
-                <div style={{ fontSize: '.75rem', color: 'var(--stone)' }}>Woredas Mapped</div>
+                <div className="ltr-val" style={{ fontSize: '1.4rem', fontWeight: 600, color: 'var(--water)' }}>{coverageData.adm3WoredaCount}</div>
+                <div style={{ fontSize: '.75rem', color: 'var(--stone)' }}>{t.map.woredasMapped}</div>
               </div>
               <div style={{ background: 'var(--basalt)', padding: '12px', borderRadius: '2px', textAlign: 'center' }}>
-                <div style={{ fontSize: '1.4rem', fontWeight: 600, color: 'var(--water)' }}>{coverageData.nationalCoveragePercent}%</div>
-                <div style={{ fontSize: '.75rem', color: 'var(--stone)' }}>Verified National Reach</div>
+                <div className="ltr-val" style={{ fontSize: '1.4rem', fontWeight: 600, color: 'var(--water)' }}>{coverageData.nationalCoveragePercent}%</div>
+                <div style={{ fontSize: '.75rem', color: 'var(--stone)' }}>{t.map.nationalReach}</div>
               </div>
             </div>
 
-            <h4 style={{ fontSize: '.95rem', color: 'var(--ochre)', marginBottom: '8px' }}>Integrated Geographic Sources</h4>
+            <h4 style={{ fontSize: '.95rem', color: 'var(--ochre)', marginBottom: '8px' }}>{t.map.integratedSources}</h4>
             {coverageData.sources.map((src, i) => (
               <div key={i} style={{ background: 'var(--basalt)', padding: '14px', borderRadius: '2px', marginBottom: '12px', fontSize: '.85rem' }}>
                 <strong style={{ color: 'var(--ivory)' }}>{src.sourceName}</strong>
                 <div style={{ fontSize: '.78rem', color: 'var(--stone)', margin: '4px 0' }}>
-                  License: {src.license} • Version: {src.version} • Import: {new Date(src.importDate).toLocaleDateString()}
+                  {t.map.licenseLabel}: {src.license} • {t.map.versionLabel}: {src.version} • {t.map.importLabel}: {new Date(src.importDate).toLocaleDateString()}
                 </div>
-                <div style={{ color: 'var(--stone)', fontSize: '.8rem' }}>Coverage: {src.geographicCoverage}</div>
+                <div style={{ color: 'var(--stone)', fontSize: '.8rem' }}>{t.map.coverageLabel}: {src.geographicCoverage}</div>
               </div>
             ))}
 
-            <h4 style={{ fontSize: '.95rem', color: 'var(--ochre)', margin: '16px 0 8px' }}>Recognized Administrative Exceptions</h4>
-            <ul style={{ paddingLeft: '20px', fontSize: '.84rem', color: 'var(--stone)', lineHeight: 1.6 }}>
+            <h4 style={{ fontSize: '.95rem', color: 'var(--ochre)', margin: '16px 0 8px' }}>{t.map.recognizedExceptions}</h4>
+            <ul style={{ paddingLeft: isRtl ? 0 : '20px', paddingRight: isRtl ? '20px' : 0, fontSize: '.84rem', color: 'var(--stone)', lineHeight: 1.6 }}>
               {coverageData.administrativeExceptionsRecognized.map((exc, i) => (
                 <li key={i}>{exc}</li>
               ))}
             </ul>
 
-            <h4 style={{ fontSize: '.95rem', color: 'var(--ochre)', margin: '16px 0 8px' }}>Known Limitations & Gaps</h4>
-            <ul style={{ paddingLeft: '20px', fontSize: '.84rem', color: 'var(--stone)', lineHeight: 1.6 }}>
+            <h4 style={{ fontSize: '.95rem', color: 'var(--ochre)', margin: '16px 0 8px' }}>{t.map.knownLimitations}</h4>
+            <ul style={{ paddingLeft: isRtl ? 0 : '20px', paddingRight: isRtl ? '20px' : 0, fontSize: '.84rem', color: 'var(--stone)', lineHeight: 1.6 }}>
               {coverageData.knownGaps.map((gap, i) => (
                 <li key={i}>{gap}</li>
               ))}

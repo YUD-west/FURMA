@@ -707,3 +707,40 @@ footer {
     transform: none;
   }
 }
+
+/* =========================================================================
+   FOUR-LANGUAGE LOCALIZATION & RTL (ARABIC, AFAAN OROMOO, AMHARIC, ENGLISH)
+   ========================================================================= */
+
+[lang="ar"] {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", Arial, sans-serif;
+}
+
+[lang="am"] {
+  font-family: "Noto Sans Ethiopic", "Abyssinica SIL", "Nyala", -apple-system, sans-serif;
+}
+
+[lang="om"] {
+  font-family: var(--sans);
+}
+
+[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+}
+
+[dir="rtl"] .nv,
+[dir="rtl"] nav#nl {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .ltr-val,
+[dir="rtl"] code,
+[dir="rtl"] pre,
+[dir="rtl"] input[type="number"],
+[dir="rtl"] input[type="email"],
+[dir="rtl"] .code-font {
+  direction: ltr;
+  display: inline-block;
+  text-align: left;
+}

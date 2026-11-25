@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../services/api';
+import { useTranslation } from '../../i18n';
 import type { Incident } from '../../types';
 
 export function InstitutionPortal() {
+  const { t, isRtl } = useTranslation();
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [selectedTech, setSelectedTech] = useState('usr-tech-01');
-  const [techName, setTechName] = useState('Desta Alemayehu (Certified Pump Tech)');
+  const [techName, setTechName] = useState('Desta Alemayehu (Certified Pump Tech #ET-482)');
   const [message, setMessage] = useState<string | null>(null);
 
   const loadIncidents = () => {
@@ -19,32 +21,57 @@ export function InstitutionPortal() {
   const handleAccept = async (incidentId: string) => {
     try {
       const res = await api.acceptResponsibility(incidentId, 'Ambo Water & Energy Bureau');
-      setMessage(res.message || 'Responsibility accepted!');
+      setMessage(res.message || t.institution.acceptedMessage);
       loadIncidents();
     } catch {
-      setMessage('Failed to accept responsibility.');
+      setMessage(t.common.error);
     }
   };
 
   const handleAssign = async (incidentId: string) => {
     try {
       const res = await api.assignTechnician(incidentId, selectedTech, techName);
-      setMessage(res.message || 'Technician dispatched!');
+      setMessage(res.message || t.institution.dispatchedMessage);
       loadIncidents();
     } catch {
-      setMessage('Failed to assign technician.');
+      setMessage(t.common.error);
+    }
+  };
+
+  const getStatusBadgeText = (status: string) => {
+    switch (status) {
+      case 'REPORTED': return t.statuses.reported;
+      case 'CORROBORATING': return t.statuses.corroborating;
+      case 'ACCEPTED': return t.statuses.accepted;
+      case 'ASSIGNED': return t.statuses.assigned;
+      case 'REPAIR_CLAIMED': return t.statuses.repairClaimed;
+      case 'UNDER_VERIFICATION': return t.statuses.underVerification;
+      case 'VERIFIED': return t.statuses.verified;
+      case 'DISPUTED': return t.statuses.disputed;
+      case 'CLOSED': return t.statuses.closed;
+      default: return status;
     }
   };
 
   return (
     <div className="wrap" style={{ paddingTop: '100px' }}>
-      <h2>Institution & Utility Governance Portal</h2>
+      <h2>{t.institution.title}</h2>
       <p className="muted" style={{ marginTop: '12px' }}>
-        Step 3 & 4: Formally accept responsibility for incidents you own and dispatch certified technicians.
+        {t.institution.subtitle}
       </p>
 
       {message && (
-        <div style={{ marginTop: '20px', padding: '12px 16px', background: 'rgba(141,181,171,.15)', borderLeft: '4px solid var(--water)', color: 'var(--water)', borderRadius: '2px' }}>
+        <div
+          style={{
+            marginTop: '20px',
+            padding: '12px 16px',
+            background: 'rgba(141,181,171,.15)',
+            borderLeft: isRtl ? 'none' : '4px solid var(--water)',
+            borderRight: isRtl ? '4px solid var(--water)' : 'none',
+            color: 'var(--water)',
+            borderRadius: '2px',
+          }}
+        >
           {message}
         </div>
       )}
@@ -59,20 +86,20 @@ export function InstitutionPortal() {
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
                 <div>
                   <span style={{ fontSize: '.8rem', color: 'var(--ochre)', textTransform: 'uppercase', letterSpacing: '.05em' }}>
-                    Status: {inc.status}
+                    {t.institution.statusLabel}: {getStatusBadgeText(inc.status)}
                   </span>
                   <h3 style={{ marginTop: '6px' }}>{inc.waterPointName} ({inc.ticketNumber})</h3>
                   <p className="muted" style={{ margin: '6px 0' }}>
-                    {inc.description} • Corroborated by {inc.corroborations?.length || 0} residents
+                    {inc.description} • {t.institution.corroboratedByResidents} ({inc.corroborations?.length || 0})
                   </p>
                   {inc.institutionName && (
                     <div style={{ fontSize: '.85rem', color: 'var(--stone)', marginTop: '4px' }}>
-                      Responsible Entity: <strong style={{ color: 'var(--ivory)' }}>{inc.institutionName}</strong>
+                      {t.institution.responsibleEntityLabel}: <strong style={{ color: 'var(--ivory)' }}>{inc.institutionName}</strong>
                     </div>
                   )}
                   {inc.assignedTechName && (
                     <div style={{ fontSize: '.85rem', color: 'var(--stone)', marginTop: '2px' }}>
-                      Assigned Tech: <strong style={{ color: 'var(--water)' }}>{inc.assignedTechName}</strong>
+                      {t.institution.assignedTechLabel}: <strong style={{ color: 'var(--water)' }}>{inc.assignedTechName}</strong>
                     </div>
                   )}
                 </div>
@@ -83,7 +110,7 @@ export function InstitutionPortal() {
                       className="btn p"
                       onClick={() => handleAccept(inc.id)}
                     >
-                      Step 3: Accept Responsibility By Name
+                      {t.institution.acceptResponsibilityButton}
                     </button>
                   )}
                 </div>
@@ -92,9 +119,9 @@ export function InstitutionPortal() {
               {/* Step 4 Technician assignment */}
               {isAccepted && !isAssigned && (
                 <div style={{ marginTop: '24px', paddingTop: '20px', borderTop: '1px solid var(--clay)' }}>
-                  <h4>Step 4: Dispatch Certified Technician</h4>
+                  <h4>{t.institution.dispatchTechnicianTitle}</h4>
                   <p className="muted" style={{ fontSize: '.88rem', margin: '4px 0 14px' }}>
-                    Bind a certified repair technician to this work order.
+                    {t.institution.dispatchTechnicianSubtitle}
                   </p>
                   <div style={{ display: 'flex', gap: '14px', alignItems: 'center', flexWrap: 'wrap' }}>
                     <select
@@ -113,7 +140,7 @@ export function InstitutionPortal() {
                       style={{ borderColor: 'var(--water)', color: 'var(--water)' }}
                       onClick={() => handleAssign(inc.id)}
                     >
-                      Dispatch Technician (Step 4)
+                      {t.institution.dispatchButton}
                     </button>
                   </div>
                 </div>

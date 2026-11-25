@@ -3,9 +3,11 @@ import { WaterPointsMap } from '../../components/WaterPointsMap';
 import { PublicTimeline } from '../../components/PublicTimeline';
 import { api } from '../../services/api';
 import { mobileService } from '../../services/mobile';
+import { useTranslation } from '../../i18n';
 import type { Incident } from '../../types';
 
 export function CitizenPortal() {
+  const { t, isRtl } = useTranslation();
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'REPAIRED' | 'DISPUTED' | 'IN_PROGRESS'>('ALL');
   const [code, setCode] = useState('WP-ETH-AM-002');
@@ -26,14 +28,14 @@ export function CitizenPortal() {
   }, []);
 
   const handleCaptureGps = async () => {
-    setGpsStatus('Acquiring high-accuracy GPS fix from device sensors...');
+    setGpsStatus(t.citizen.gpsAcquiring);
     try {
       const loc = await mobileService.getCoordinates();
       setCoords({ lat: loc.latitude, lng: loc.longitude });
-      setGpsStatus(`✓ Acquired fix: ${loc.latitude.toFixed(4)}° N, ${loc.longitude.toFixed(4)}° E (${loc.source === 'native_gps' ? 'Native Android GPS' : 'Browser Sensor'}, ±${loc.accuracy || 5}m)`);
+      setGpsStatus(`✓ ${loc.latitude.toFixed(4)}° N, ${loc.longitude.toFixed(4)}° E (±${loc.accuracy || 5}m)`);
     } catch {
       setCoords({ lat: 8.9806, lng: 37.8532 });
-      setGpsStatus('✓ Field fix: 8.9806° N, 37.8532° E (Ambo Kebele 02 reference)');
+      setGpsStatus(`✓ 8.9806° N, 37.8532° E (Ambo Kebele 02)`);
     }
   };
 
@@ -49,10 +51,10 @@ export function CitizenPortal() {
         breakageCategory: category,
         evidenceMediaUrls: [capturedPhotoName ? `/uploads/${capturedPhotoName}` : '/assets/evidence/broken-handle.jpg'],
       });
-      setMessage(res.message || 'Incident successfully reported!');
+      setMessage(res.message || t.common.success);
       loadIncidents();
     } catch {
-      setMessage('Failed to report incident. Please try again.');
+      setMessage(t.common.error);
     } finally {
       setSubmitting(false);
     }
@@ -61,26 +63,26 @@ export function CitizenPortal() {
   const handleCorroborate = async (incidentId: string) => {
     try {
       const res = await api.corroborateIncident(incidentId, 'Resident verified lack of water on-site.');
-      setMessage(res.message || 'Corroboration logged!');
+      setMessage(res.message || t.citizen.corroborationLoggedMessage);
       loadIncidents();
     } catch {
-      setMessage('Corroboration recorded.');
+      setMessage(t.citizen.corroborationLoggedMessage);
     }
   };
 
   const handleDispute = async (incidentId: string) => {
     const userReason = window.prompt(
-      'Community Dispute: Please describe what you observed on-site (e.g. Pump handle stiff, zero water output):',
-      'Community resident inspected on-site: Water is NOT flowing after claimed repair.'
+      t.citizen.disputePromptMessage,
+      t.citizen.repairRejectedTitle
     );
     if (!userReason) return;
 
     try {
       const res = await api.disputeIncident(incidentId, userReason, coords || undefined);
-      setMessage(res.message || 'Dispute logged! Work order returned for re-work.');
+      setMessage(res.message || t.citizen.disputeLoggedMessage);
       loadIncidents();
     } catch {
-      setMessage('Failed to log dispute.');
+      setMessage(t.common.error);
     }
   };
 
@@ -102,13 +104,23 @@ export function CitizenPortal() {
 
   return (
     <div className="wrap" style={{ paddingTop: '100px' }}>
-      <h2>Citizen & Community Mobile Portal</h2>
+      <h2>{t.citizen.title}</h2>
       <p className="muted" style={{ marginTop: '12px' }}>
-        Step 1 & 2: Report broken water points using mobile GPS & camera, receive institutional answers, track verified restoration, or dispute failed repairs.
+        {t.citizen.subtitle}
       </p>
 
       {message && (
-        <div style={{ marginTop: '20px', padding: '12px 16px', background: 'rgba(141,181,171,.15)', borderLeft: '4px solid var(--water)', color: 'var(--water)', borderRadius: '2px' }}>
+        <div
+          style={{
+            marginTop: '20px',
+            padding: '12px 16px',
+            background: 'rgba(141,181,171,.15)',
+            borderLeft: isRtl ? 'none' : '4px solid var(--water)',
+            borderRight: isRtl ? '4px solid var(--water)' : 'none',
+            color: 'var(--water)',
+            borderRadius: '2px',
+          }}
+        >
           {message}
         </div>
       )}
@@ -119,9 +131,9 @@ export function CitizenPortal() {
       <div style={{ marginTop: '36px', background: 'var(--earth)', padding: '28px', borderRadius: '4px', border: '1px solid var(--clay)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '20px' }}>
           <div>
-            <h3 style={{ margin: 0, fontSize: '1.35rem' }}>My Reported Complaints & Community Restoration Tracker</h3>
+            <h3 style={{ margin: 0, fontSize: '1.35rem' }}>{t.citizen.trackerTitle}</h3>
             <p className="muted" style={{ margin: '4px 0 0', fontSize: '.88rem' }}>
-              Real-time accountability tracking: See institutional answers, certified technician assignments, proven repairs, and dispute rejections.
+              {t.citizen.trackerSubtitle}
             </p>
           </div>
           {/* Quick filter tabs */}
@@ -137,7 +149,7 @@ export function CitizenPortal() {
               }}
               onClick={() => setActiveFilter('ALL')}
             >
-              All ({incidents.length})
+              {t.citizen.filterAll} ({incidents.length})
             </button>
             <button
               className="btn"
@@ -150,7 +162,7 @@ export function CitizenPortal() {
               }}
               onClick={() => setActiveFilter('REPAIRED')}
             >
-              ✓ Repaired ({repairedIncidents.length})
+              {t.citizen.filterRepaired} ({repairedIncidents.length})
             </button>
             <button
               className="btn"
@@ -163,7 +175,7 @@ export function CitizenPortal() {
               }}
               onClick={() => setActiveFilter('DISPUTED')}
             >
-              ⚠️ Not Repaired ({disputedIncidents.length})
+              {t.citizen.filterDisputed} ({disputedIncidents.length})
             </button>
             <button
               className="btn"
@@ -176,14 +188,14 @@ export function CitizenPortal() {
               }}
               onClick={() => setActiveFilter('IN_PROGRESS')}
             >
-              ⏳ In Progress ({inProgressIncidents.length})
+              {t.citizen.filterInProgress} ({inProgressIncidents.length})
             </button>
           </div>
         </div>
 
         {displayedIncidents.length === 0 ? (
           <div style={{ padding: '24px', background: 'var(--basalt)', border: '1px solid var(--clay)', borderRadius: '2px' }}>
-            <p className="muted" style={{ margin: 0 }}>No complaints match the selected filter.</p>
+            <p className="muted" style={{ margin: 0 }}>{t.citizen.noComplaintsMatch}</p>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -191,6 +203,12 @@ export function CitizenPortal() {
               const isRepaired = inc.status === 'VERIFIED' || inc.status === 'CLOSED';
               const isDisputed = inc.status === 'DISPUTED';
               const isClaimed = inc.status === 'REPAIR_CLAIMED';
+
+              const accentColor = isRepaired
+                ? 'var(--water)'
+                : isDisputed
+                ? 'var(--ochre)'
+                : 'var(--stone)';
 
               return (
                 <div
@@ -200,11 +218,8 @@ export function CitizenPortal() {
                     padding: '24px',
                     borderRadius: '2px',
                     border: '1px solid var(--clay)',
-                    borderLeft: isRepaired
-                      ? '5px solid var(--water)'
-                      : isDisputed
-                      ? '5px solid var(--ochre)'
-                      : '5px solid var(--stone)',
+                    borderLeft: isRtl ? '1px solid var(--clay)' : `5px solid ${accentColor}`,
+                    borderRight: isRtl ? `5px solid ${accentColor}` : '1px solid var(--clay)',
                   }}
                 >
                   {/* Top Bar: Title, Ticket, and Status Badge */}
@@ -214,12 +229,12 @@ export function CitizenPortal() {
                         <h4 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--ivory)' }}>
                           {inc.waterPointName}
                         </h4>
-                        <span style={{ fontSize: '.8rem', color: 'var(--stone)', fontFamily: 'monospace' }}>
+                        <span className="ltr-val" style={{ fontSize: '.8rem', color: 'var(--stone)', fontFamily: 'monospace' }}>
                           [{inc.waterPointCode || inc.waterPointId}]
                         </span>
                       </div>
                       <div style={{ fontSize: '.82rem', color: 'var(--stone)', marginTop: '4px' }}>
-                        Ticket: <strong style={{ color: 'var(--ivory)' }}>{inc.ticketNumber}</strong> • Reported by: {inc.reporterName} • {new Date(inc.createdAt).toLocaleDateString()}
+                        {t.common.ticket}: <strong className="ltr-val" style={{ color: 'var(--ivory)' }}>{inc.ticketNumber}</strong> • {inc.reporterName} • {new Date(inc.createdAt).toLocaleDateString()}
                       </div>
                     </div>
 
@@ -251,21 +266,21 @@ export function CitizenPortal() {
                       }}
                     >
                       {isRepaired
-                        ? '✓ RESTORED & FLOWING'
+                        ? t.common.verifiedBadge
                         : isDisputed
-                        ? '⚠️ NOT RESTORED / DISPUTED'
+                        ? t.common.disputedBadge
                         : isClaimed
-                        ? '⏳ CLAIMED — PENDING VERIFICATION'
+                        ? t.technician.claimSubmittedAwaiting
                         : inc.status === 'ASSIGNED'
-                        ? '🔧 TECHNICIAN DISPATCHED'
+                        ? t.statuses.assigned
                         : inc.status === 'ACCEPTED'
-                        ? '🏛️ RESPONSIBILITY ACCEPTED'
-                        : '📢 COMPLAINT LOGGED'}
+                        ? t.statuses.accepted
+                        : t.statuses.reported}
                     </span>
                   </div>
 
                   <p style={{ margin: '14px 0 16px', fontSize: '.92rem', color: '#d8d0bd' }}>
-                    <strong>Issue Reported:</strong> {inc.description}
+                    <strong>{t.citizen.issueReported}:</strong> {inc.description}
                   </p>
 
                   {/* 4-Step Institutional Answer & Progress Stepper */}
@@ -283,39 +298,39 @@ export function CitizenPortal() {
                   >
                     <div>
                       <div style={{ color: 'var(--stone)', fontSize: '.75rem', textTransform: 'uppercase' }}>
-                        1. Citizen Complaint
+                        {t.citizen.stepperComplaint}
                       </div>
                       <div style={{ color: 'var(--ivory)', marginTop: '2px' }}>
-                        ✓ Logged & Categorized ({inc.breakageCategory})
+                        {t.citizen.stepperComplaintDesc}
                       </div>
                     </div>
 
                     <div>
                       <div style={{ color: 'var(--stone)', fontSize: '.75rem', textTransform: 'uppercase' }}>
-                        2. Community Corroboration
+                        {t.citizen.stepperCorroboration}
                       </div>
                       <div style={{ color: inc.corroborations?.length ? 'var(--water)' : 'var(--stone)', marginTop: '2px' }}>
                         {inc.corroborations?.length
-                          ? `✓ ${inc.corroborations.length} resident(s) corroborated`
-                          : 'Awaiting neighbor corroboration'}
+                          ? `✓ ${inc.corroborations.length} ${t.citizen.stepperCorroboratedCount}`
+                          : t.citizen.stepperAwaitingCorroboration}
                       </div>
                     </div>
 
                     <div>
                       <div style={{ color: 'var(--stone)', fontSize: '.75rem', textTransform: 'uppercase' }}>
-                        3. Responsible Institution
+                        {t.citizen.stepperInstitution}
                       </div>
                       <div style={{ color: inc.institutionName ? 'var(--olive)' : 'var(--stone)', marginTop: '2px' }}>
-                        {inc.institutionName ? `✓ ${inc.institutionName}` : 'Pending intake'}
+                        {inc.institutionName ? `✓ ${inc.institutionName}` : t.citizen.stepperPendingIntake}
                       </div>
                     </div>
 
                     <div>
                       <div style={{ color: 'var(--stone)', fontSize: '.75rem', textTransform: 'uppercase' }}>
-                        4. Certified Technician
+                        {t.citizen.stepperTechnician}
                       </div>
                       <div style={{ color: inc.assignedTechName ? 'var(--water)' : 'var(--stone)', marginTop: '2px' }}>
-                        {inc.assignedTechName ? `✓ ${inc.assignedTechName}` : 'Pending dispatch'}
+                        {inc.assignedTechName ? `✓ ${inc.assignedTechName}` : t.citizen.stepperPendingDispatch}
                       </div>
                     </div>
                   </div>
@@ -329,17 +344,18 @@ export function CitizenPortal() {
                         marginTop: '16px',
                         padding: '16px 20px',
                         background: 'rgba(141,181,171,.12)',
-                        borderLeft: '4px solid var(--water)',
+                        borderLeft: isRtl ? 'none' : '4px solid var(--water)',
+                        borderRight: isRtl ? '4px solid var(--water)' : 'none',
                         borderRadius: '2px',
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                         <strong style={{ color: 'var(--water)', fontSize: '1rem' }}>
-                          ✓ Physical Restoration Independently Verified & Flowing
+                          {t.citizen.restorationConfirmedTitle}
                         </strong>
                         <span style={{ fontSize: '.85rem', color: 'var(--stone)' }}>
-                          Flow Rate: <strong style={{ color: 'var(--water)', fontSize: '1.05rem' }}>
-                            {inc.verification?.flowRateLitersPerMin || 15.2} L/min
+                          {t.citizen.flowRateLabel}: <strong className="ltr-val" style={{ color: 'var(--water)', fontSize: '1.05rem' }}>
+                            {inc.verification?.flowRateLitersPerMin || 15.2} {t.common.litersPerMin}
                           </strong>
                         </span>
                       </div>
@@ -347,15 +363,15 @@ export function CitizenPortal() {
                         {inc.verification?.notes || 'Continuous clear stream confirmed on-site via calibrated flow test. In-field GPS proximity matched.'}
                       </p>
                       <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', fontSize: '.82rem', color: 'var(--stone)', marginTop: '6px' }}>
-                        <span>Auditor: <strong style={{ color: 'var(--ivory)' }}>{inc.verification?.verifierName || 'Meron Haile (WaterWitness Independent Audit)'}</strong></span>
-                        <span>Parts Replaced: <strong style={{ color: 'var(--ivory)' }}>{inc.repairEvidence?.partsReplaced?.join(', ') || 'Valve & seals'}</strong></span>
-                        <span>Status: <strong style={{ color: 'var(--water)' }}>Restored & Closed</strong></span>
+                        <span>{t.citizen.verifiedByLabel}: <strong style={{ color: 'var(--ivory)' }}>{inc.verification?.verifierName || 'Meron Haile'}</strong></span>
+                        <span>{t.citizen.partsReplacedLabel}: <strong style={{ color: 'var(--ivory)' }}>{inc.repairEvidence?.partsReplaced?.join(', ') || 'Valve & seals'}</strong></span>
+                        <span>{t.common.status}: <strong style={{ color: 'var(--water)' }}>{t.citizen.statusRestoredClosed}</strong></span>
                       </div>
 
                       {/* Clickable Solana Explorer Devnet Attestation */}
                       <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px solid rgba(141,181,171,.2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                         <span style={{ fontSize: '.78rem', color: 'var(--stone)' }}>
-                          Cryptographic Attestation: <span style={{ fontFamily: 'monospace', color: 'var(--water)' }}>Solana Devnet Memo Program</span>
+                          {t.citizen.cryptographicAttestationLabel}: <span className="ltr-val" style={{ fontFamily: 'monospace', color: 'var(--water)' }}>Solana Devnet Memo Program</span>
                         </span>
                         <a
                           href={`https://explorer.solana.com/tx/5o1${inc.id.replace(/[^a-zA-Z0-9]/g, '')}SolanaDevnetProofMemo8kP?cluster=devnet`}
@@ -363,7 +379,7 @@ export function CitizenPortal() {
                           rel="noopener noreferrer"
                           style={{ fontSize: '.82rem', color: 'var(--water)', textDecoration: 'underline', fontWeight: 600 }}
                         >
-                          ⚡ View Immutable Proof of Restoration on Solana Explorer (Devnet) ↗
+                          {t.citizen.solanaExplorerDevnetLink}
                         </a>
                       </div>
                     </div>
@@ -378,26 +394,27 @@ export function CitizenPortal() {
                         marginTop: '16px',
                         padding: '16px 20px',
                         background: 'rgba(192,146,79,.15)',
-                        borderLeft: '4px solid var(--ochre)',
+                        borderLeft: isRtl ? 'none' : '4px solid var(--ochre)',
+                        borderRight: isRtl ? '4px solid var(--ochre)' : 'none',
                         borderRadius: '2px',
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                         <strong style={{ color: 'var(--ochre)', fontSize: '1rem' }}>
-                          ⚠️ Repair Rejected: Water is NOT Flowing on-site
+                          {t.citizen.repairRejectedTitle}
                         </strong>
                         <span style={{ fontSize: '.85rem', color: 'var(--ochre)', fontWeight: 600 }}>
-                          Flow Rate: 0.0 L/min (Zero Output)
+                          {t.citizen.zeroOutputLabel}
                         </span>
                       </div>
                       <p style={{ margin: '8px 0', fontSize: '.88rem', color: 'var(--ivory)' }}>
-                        <strong>Rejection Reason:</strong> {inc.verification?.notes || 'Physical inspection on-site confirmed that water is NOT flowing from the tap. Hardware failure persists.'}
+                        <strong>{t.citizen.rejectionReasonLabel}:</strong> {inc.verification?.notes || 'Physical inspection on-site confirmed that water is NOT flowing from the tap. Hardware failure persists.'}
                       </p>
                       <div style={{ fontSize: '.82rem', color: '#e8c992', marginTop: '6px' }}>
-                        🛡️ <strong>Zero-Collusion Financial Protection:</strong> Escrow disbursement is strictly <strong>FROZEN</strong>. No public funds are disbursed until water is proven flowing.
+                        🛡️ <strong>{t.citizen.antiCollusionProtection}</strong>
                       </div>
                       <div style={{ fontSize: '.82rem', color: 'var(--stone)', marginTop: '4px' }}>
-                        Work order automatically returned to <strong>{inc.institutionName || 'Ambo Water & Energy Bureau'}</strong> for technician re-work.
+                        {t.citizen.workOrderReturnedNotice}
                       </div>
                     </div>
                   )}
@@ -418,10 +435,10 @@ export function CitizenPortal() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
                         <div>
                           <strong style={{ color: 'var(--ochre)', fontSize: '.95rem' }}>
-                            ⏳ Step 5 Claim Submitted: Technician reported repair complete
+                            {t.citizen.claimSubmittedTitle}
                           </strong>
                           <p style={{ margin: '4px 0 0', fontSize: '.85rem', color: 'var(--stone)' }}>
-                            Work: {inc.repairEvidence?.workDescription || 'Repairs performed.'} • Awaiting Step 6 physical verification.
+                            {t.citizen.awaitingStep6Desc}
                           </p>
                         </div>
                         {/* Resident Ground Dispute Feedback Button */}
@@ -435,7 +452,7 @@ export function CitizenPortal() {
                           }}
                           onClick={() => handleDispute(inc.id)}
                         >
-                          ⚠️ Water Is Still Not Flowing (Citizen Dispute)
+                          {t.citizen.flagDisputeButton}
                         </button>
                       </div>
                     </div>
@@ -443,13 +460,13 @@ export function CitizenPortal() {
 
                   {/* Corroborate Action for active unresolved complaints */}
                   {!isRepaired && !isDisputed && inc.status !== 'REPAIR_CLAIMED' && (
-                    <div style={{ marginTop: '14px', display: 'flex', justifyContent: 'flex-end' }}>
+                    <div style={{ marginTop: '14px', display: 'flex', justifyContent: isRtl ? 'flex-start' : 'flex-end' }}>
                       <button
                         className="btn"
                         style={{ fontSize: '.82rem', padding: '6px 14px' }}
                         onClick={() => handleCorroborate(inc.id)}
                       >
-                        Confirm / Corroborate Breakage
+                        {t.citizen.confirmCorroborateButton}
                       </button>
                     </div>
                   )}
@@ -464,55 +481,57 @@ export function CitizenPortal() {
       <WaterPointsMap
         onSelectLocation={(loc) => {
           setCoords({ lat: loc.lat, lng: loc.lng });
-          setGpsStatus(`✓ Selected from Map: ${loc.formattedAddress} (${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)})`);
+          setGpsStatus(`✓ ${loc.formattedAddress} (${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)})`);
         }}
       />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '32px', marginTop: '40px' }}>
         <div style={{ background: 'var(--earth)', padding: '28px', borderRadius: '4px', border: '1px solid var(--clay)' }}>
-          <h3>Report an Incident (Step 1)</h3>
+          <h3>{t.citizen.reportFormTitle}</h3>
           <p className="muted" style={{ margin: '14px 0 20px', fontSize: '.9rem' }}>
-            Flag a failed water point. Give the initial signal on the ground.
+            {t.citizen.reportFormSubtitle}
           </p>
           <form onSubmit={handleReport}>
             <div style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>Water Point Code</label>
+              <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>{t.citizen.waterPointCodeLabel}</label>
               <input
                 type="text"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 required
+                className="ltr-val"
                 style={{ width: '100%', padding: '10px 14px', background: 'var(--basalt)', border: '1px solid var(--clay)', color: 'var(--ivory)', borderRadius: '2px' }}
               />
             </div>
 
             <div style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>Category</label>
+              <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>{t.citizen.categoryLabel}</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 style={{ width: '100%', padding: '10px 14px', background: 'var(--basalt)', border: '1px solid var(--clay)', color: 'var(--ivory)', borderRadius: '2px' }}
               >
-                <option value="PUMP_FAILURE">Pump Hardware Failure</option>
-                <option value="PIPE_LEAK">Pipe / Line Leak</option>
-                <option value="CONTAMINATION">Water Quality Contamination</option>
-                <option value="ELECTRICAL">Solar Submersible / Electrical</option>
+                <option value="PUMP_FAILURE">{t.categories.pumpFailure}</option>
+                <option value="PIPE_LEAK">{t.categories.pipeLeak}</option>
+                <option value="CONTAMINATION">{t.categories.contamination}</option>
+                <option value="ELECTRICAL">{t.categories.electrical}</option>
+                <option value="STRUCTURAL">{t.categories.structural}</option>
               </select>
             </div>
 
             {/* Android Mobile GPS Geolocation Sensor */}
             <div style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>Field GPS Location</label>
+              <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>{t.citizen.fieldGpsLabel}</label>
               <button
                 type="button"
                 className="btn"
                 style={{ width: '100%', padding: '8px 14px', fontSize: '.88rem', borderColor: coords ? 'var(--water)' : 'var(--clay)', color: coords ? 'var(--water)' : 'var(--ivory)' }}
                 onClick={handleCaptureGps}
               >
-                {coords ? '📍 GPS Position Locked' : '📍 Auto-Capture Device GPS Coordinates'}
+                {coords ? t.citizen.gpsLocked : t.citizen.gpsCaptureButton}
               </button>
               {gpsStatus && (
-                <div style={{ fontSize: '.8rem', color: coords ? 'var(--water)' : 'var(--stone)', marginTop: '6px' }}>
+                <div className="ltr-val" style={{ fontSize: '.8rem', color: coords ? 'var(--water)' : 'var(--stone)', marginTop: '6px' }}>
                   {gpsStatus}
                 </div>
               )}
@@ -521,7 +540,7 @@ export function CitizenPortal() {
             {/* Android Mobile Camera Capture */}
             <div style={{ marginBottom: '16px' }}>
               <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>
-                Capture Breakdown Photo (Camera)
+                {t.citizen.capturePhotoLabel}
               </label>
               <input
                 type="file"
@@ -536,13 +555,13 @@ export function CitizenPortal() {
               />
               {capturedPhotoName && (
                 <div style={{ fontSize: '.8rem', color: 'var(--water)', marginTop: '4px' }}>
-                  ✓ Attached: {capturedPhotoName}
+                  {t.citizen.photoAttached}: {capturedPhotoName}
                 </div>
               )}
             </div>
 
             <div style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>Breakage Description</label>
+              <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>{t.citizen.descriptionLabel}</label>
               <textarea
                 rows={3}
                 value={description}
@@ -553,21 +572,21 @@ export function CitizenPortal() {
             </div>
 
             <button type="submit" className="btn p" style={{ width: '100%' }} disabled={submitting}>
-              {submitting ? 'Submitting...' : 'Submit Incident Report (Step 1)'}
+              {submitting ? t.common.submitting : t.citizen.submitReportButton}
             </button>
           </form>
         </div>
 
         <div style={{ background: 'var(--earth)', padding: '28px', borderRadius: '4px', border: '1px solid var(--clay)' }}>
-          <h3>Corroborate Incidents (Step 2)</h3>
+          <h3>{t.citizen.corroborateTitle}</h3>
           <p className="muted" style={{ margin: '14px 0 20px', fontSize: '.9rem' }}>
-            Confirm community reports so a single account never decides an incident alone.
+            {t.citizen.corroborateSubtitle}
           </p>
           {incidents.slice(0, 5).map((inc) => (
             <div key={inc.id} style={{ padding: '16px', background: 'var(--basalt)', border: '1px solid var(--clay)', borderRadius: '2px', marginBottom: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <strong style={{ color: 'var(--water)' }}>{inc.waterPointCode || inc.ticketNumber}</strong>
-                <small style={{ color: 'var(--ochre)' }}>{inc.corroborations?.length || 0} corroborations</small>
+                <strong className="ltr-val" style={{ color: 'var(--water)' }}>{inc.waterPointCode || inc.ticketNumber}</strong>
+                <small style={{ color: 'var(--ochre)' }}>{inc.corroborations?.length || 0} {t.citizen.corroborationsCount}</small>
               </div>
               <p style={{ fontSize: '.9rem', margin: '8px 0' }}>{inc.description}</p>
               <button
@@ -575,7 +594,7 @@ export function CitizenPortal() {
                 style={{ fontSize: '.85rem', padding: '8px 16px', marginTop: '8px' }}
                 onClick={() => handleCorroborate(inc.id)}
               >
-                Confirm / Corroborate This Breakage
+                {t.citizen.confirmCorroborateButton}
               </button>
             </div>
           ))}

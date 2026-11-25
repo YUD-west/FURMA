@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation, type Language } from '../i18n';
 
 interface MainLayoutProps {
   currentView: string;
@@ -9,6 +10,7 @@ interface MainLayoutProps {
 export function MainLayout({ currentView, onSelectView, children }: MainLayoutProps) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { t, language, setLanguage, supportedLanguages, isRtl } = useTranslation();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -33,7 +35,7 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
   return (
     <>
       <a className="skip" href="#main">
-        Skip to content
+        {t.nav.skipToContent}
       </a>
 
       {/* Persistent App Header */}
@@ -51,14 +53,41 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
             FURMA
           </a>
 
-          <button
-            id="nb"
-            aria-expanded={menuOpen}
-            aria-controls="nl"
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            Menu
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            {/* Global Language Selector (Native Language Names) */}
+            <div className="lang-picker" style={{ display: 'inline-flex', alignItems: 'center' }}>
+              <select
+                value={language}
+                onChange={(e) => setLanguage(e.target.value as Language)}
+                aria-label={t.nav.selectLanguage}
+                style={{
+                  background: 'var(--basalt)',
+                  color: 'var(--ivory)',
+                  border: '1px solid var(--clay)',
+                  borderRadius: '2px',
+                  padding: '5px 8px',
+                  fontSize: '.82rem',
+                  cursor: 'pointer',
+                  fontWeight: 500,
+                }}
+              >
+                {supportedLanguages.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button
+              id="nb"
+              aria-expanded={menuOpen}
+              aria-controls="nl"
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              {t.nav.menu}
+            </button>
+          </div>
 
           <nav id="nl" className={menuOpen ? 'open' : ''} aria-label="Primary">
             <a
@@ -69,7 +98,7 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
                 handleNav('public');
               }}
             >
-              Overview
+              {t.nav.overview}
             </a>
             <a
               href="#map"
@@ -79,7 +108,7 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
                 handleNav('map');
               }}
             >
-              National Map
+              {t.nav.nationalMap}
             </a>
             <a
               href="#citizen"
@@ -89,7 +118,7 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
                 handleNav('citizen');
               }}
             >
-              Citizen
+              {t.nav.citizen}
             </a>
             <a
               href="#institution"
@@ -99,7 +128,7 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
                 handleNav('institution');
               }}
             >
-              Institution
+              {t.nav.institution}
             </a>
             <a
               href="#technician"
@@ -109,7 +138,7 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
                 handleNav('technician');
               }}
             >
-              Technician
+              {t.nav.technician}
             </a>
             <a
               href="#verifier"
@@ -119,7 +148,7 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
                 handleNav('verifier');
               }}
             >
-              Independent Verifier
+              {t.nav.verifier}
             </a>
             <a
               href="#funder"
@@ -129,7 +158,7 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
                 handleNav('funder');
               }}
             >
-              Funder Escrow
+              {t.nav.funder}
             </a>
 
             {currentView !== 'public' ? (
@@ -138,7 +167,7 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
                 style={{ padding: '8px 16px', fontSize: '.85rem' }}
                 onClick={() => handleNav('public')}
               >
-                &larr; Back to Overview
+                {isRtl ? '→ ' + t.nav.backToOverview.replace(/[←→]/g, '').trim() : t.nav.backToOverview}
               </button>
             ) : (
               <a
@@ -146,7 +175,7 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
                 href="#start"
                 onClick={() => setMenuOpen(false)}
               >
-                Get Started
+                {t.nav.getStarted}
               </a>
             )}
           </nav>
@@ -163,23 +192,22 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
               FURMA
             </div>
             <p>
-              A public infrastructure accountability platform, starting with community water in Ethiopia.
-              A repair is complete only when someone independent has proven it.
+              {t.footer.aboutText}
             </p>
           </div>
           <div>
-            <h4>Role Portals</h4>
-            <a href="#citizen" onClick={(e) => { e.preventDefault(); handleNav('citizen'); }}>Citizen Reporting</a>
-            <a href="#institution" onClick={(e) => { e.preventDefault(); handleNav('institution'); }}>Institution Dispatch</a>
-            <a href="#technician" onClick={(e) => { e.preventDefault(); handleNav('technician'); }}>Technician Evidence</a>
-            <a href="#verifier" onClick={(e) => { e.preventDefault(); handleNav('verifier'); }}>Independent Verification</a>
-            <a href="#funder" onClick={(e) => { e.preventDefault(); handleNav('funder'); }}>Funder Escrow</a>
+            <h4>{t.footer.rolePortalsTitle}</h4>
+            <a href="#citizen" onClick={(e) => { e.preventDefault(); handleNav('citizen'); }}>{t.footer.citizenReportingLink}</a>
+            <a href="#institution" onClick={(e) => { e.preventDefault(); handleNav('institution'); }}>{t.footer.institutionDispatchLink}</a>
+            <a href="#technician" onClick={(e) => { e.preventDefault(); handleNav('technician'); }}>{t.footer.technicianEvidenceLink}</a>
+            <a href="#verifier" onClick={(e) => { e.preventDefault(); handleNav('verifier'); }}>{t.footer.independentVerificationLink}</a>
+            <a href="#funder" onClick={(e) => { e.preventDefault(); handleNav('funder'); }}>{t.footer.funderEscrowLink}</a>
           </div>
           <div>
-            <h4>Platform</h4>
-            <a href="#top" onClick={(e) => { e.preventDefault(); handleNav('public'); }}>Home Overview</a>
-            <a href="mailto:hello@furma.example?subject=FURMA">Contact Team</a>
-            <a href="https://solana.com" target="_blank" rel="noreferrer">Solana Network</a>
+            <h4>{t.footer.platformTitle}</h4>
+            <a href="#top" onClick={(e) => { e.preventDefault(); handleNav('public'); }}>{t.footer.homeOverviewLink}</a>
+            <a href="mailto:hello@furma.example?subject=FURMA">{t.footer.contactTeamLink}</a>
+            <a href="https://solana.com" target="_blank" rel="noreferrer">{t.footer.solanaNetworkLink}</a>
           </div>
         </div>
       </footer>

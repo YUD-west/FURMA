@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from '../../i18n';
 
 interface RoleData {
   title: string;
@@ -8,107 +9,12 @@ interface RoleData {
   cant: string;
 }
 
-const ROLES: RoleData[] = [
-  {
-    title: 'Citizens',
-    roleKey: 'citizen',
-    desc: 'Report broken water points and corroborate what others report.',
-    do: 'Give the first signal and confirm it on the ground.',
-    cant: 'Declare a repair complete.',
-  },
-  {
-    title: 'Institutions',
-    roleKey: 'institution',
-    desc: 'Accept responsibility for incidents they own.',
-    do: 'Take an incident by name and assign a technician.',
-    cant: 'Close an incident without verification.',
-  },
-  {
-    title: 'Technicians',
-    roleKey: 'technician',
-    desc: 'Carry out repairs and submit evidence of the work.',
-    do: 'Do the repair and document it.',
-    cant: 'Verify their own work.',
-  },
-  {
-    title: 'Independent verifiers',
-    roleKey: 'verifier',
-    desc: 'Confirm that service has actually returned.',
-    do: "Verify restoration and, if it hasn't, dispute the incident.",
-    cant: 'Be the technician or the responsible institution on the same incident.',
-  },
-  {
-    title: 'Funders',
-    roleKey: 'funder',
-    desc: 'Support infrastructure outcomes that have been verified.',
-    do: 'Fund conditionally and follow the record.',
-    cant: 'Release funds against unverified repairs.',
-  },
-];
-
-const STEPS = [
-  {
-    step: 'Step 1',
-    title: 'Report',
-    desc: 'A resident reports a failed water point with its location and photos.',
-    isKey: false,
-  },
-  {
-    step: 'Step 2',
-    title: 'Corroborate',
-    desc: 'Other residents or signals confirm the report, so a single account never decides an incident alone.',
-    isKey: false,
-  },
-  {
-    step: 'Step 3',
-    title: 'Accept responsibility',
-    desc: 'The responsible institution formally takes the incident. From here, a named body is accountable.',
-    isKey: false,
-  },
-  {
-    step: 'Step 4',
-    title: 'Assign technician',
-    desc: 'The institution assigns a technician to the repair.',
-    isKey: false,
-  },
-  {
-    step: 'Step 5',
-    title: 'Submit repair evidence',
-    desc: 'The technician submits evidence of the work. This is a claim. It is not yet a result.',
-    isKey: false,
-  },
-  {
-    step: 'Step 6 — the step that counts',
-    title: 'Independently verify restoration',
-    desc: 'A verifier who is neither the technician nor the institution confirms that service has actually returned at the site.',
-    isKey: true,
-  },
-  {
-    step: 'Step 7',
-    title: 'Close or dispute',
-    desc: 'Verified: the incident closes. Not verified: it is disputed and stays open.',
-    isKey: true,
-  },
-];
-
-const CONDITIONS = [
-  'Repair evidence submitted',
-  'Independent verifier confirms service is restored',
-  'No open dispute',
-];
-
-const IMPACT_DATA = [
-  { label: 'Reported', value: 40, max: 40, type: '' },
-  { label: 'Responsibility accepted', value: 31, max: 40, type: '' },
-  { label: 'Repair evidence submitted', value: 22, max: 40, type: 'cl' },
-  { label: 'Independently verified', value: 15, max: 40, type: 'vf' },
-];
-
 interface LandingPageProps {
   onNavigateToPortal: (role: string) => void;
 }
 
 export function LandingPage({ onNavigateToPortal }: LandingPageProps) {
+  const { t, isRtl } = useTranslation();
   const [activeStep, setActiveStep] = useState(0);
   const [activeRole, setActiveRole] = useState(0);
   const [conditions, setConditions] = useState<boolean[]>([false, false, false]);
@@ -118,6 +24,102 @@ export function LandingPage({ onNavigateToPortal }: LandingPageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stepsContainerRef = useRef<HTMLOListElement>(null);
   const barsRef = useRef<HTMLDivElement>(null);
+
+  const ROLES: RoleData[] = [
+    {
+      title: t.landing.roleCitizensTitle,
+      roleKey: 'citizen',
+      desc: t.landing.roleCitizensDesc,
+      do: t.landing.roleCitizensDo,
+      cant: t.landing.roleCitizensCant,
+    },
+    {
+      title: t.landing.roleInstitutionsTitle,
+      roleKey: 'institution',
+      desc: t.landing.roleInstitutionsDesc,
+      do: t.landing.roleInstitutionsDo,
+      cant: t.landing.roleInstitutionsCant,
+    },
+    {
+      title: t.landing.roleTechniciansTitle,
+      roleKey: 'technician',
+      desc: t.landing.roleTechniciansDesc,
+      do: t.landing.roleTechniciansDo,
+      cant: t.landing.roleTechniciansCant,
+    },
+    {
+      title: t.landing.roleVerifiersTitle,
+      roleKey: 'verifier',
+      desc: t.landing.roleVerifiersDesc,
+      do: t.landing.roleVerifiersDo,
+      cant: t.landing.roleVerifiersCant,
+    },
+    {
+      title: t.landing.roleFundersTitle,
+      roleKey: 'funder',
+      desc: t.landing.roleFundersDesc,
+      do: t.landing.roleFundersDo,
+      cant: t.landing.roleFundersCant,
+    },
+  ];
+
+  const STEPS = [
+    {
+      step: isRtl ? 'الخطوة 1' : '1',
+      title: t.landing.step1Title,
+      desc: t.landing.step1Desc,
+      isKey: false,
+    },
+    {
+      step: isRtl ? 'الخطوة 2' : '2',
+      title: t.landing.step2Title,
+      desc: t.landing.step2Desc,
+      isKey: false,
+    },
+    {
+      step: isRtl ? 'الخطوة 3' : '3',
+      title: t.landing.step3Title,
+      desc: t.landing.step3Desc,
+      isKey: false,
+    },
+    {
+      step: isRtl ? 'الخطوة 4' : '4',
+      title: t.landing.step4Title,
+      desc: t.landing.step4Desc,
+      isKey: false,
+    },
+    {
+      step: isRtl ? 'الخطوة 5' : '5',
+      title: t.landing.step5Title,
+      desc: t.landing.step5Desc,
+      isKey: false,
+    },
+    {
+      step: isRtl ? 'الخطوة 6 — الحاسمة' : '6',
+      title: t.landing.step6Title,
+      desc: t.landing.step6Desc,
+      isKey: true,
+    },
+    {
+      step: isRtl ? 'الخطوة 7' : '7',
+      title: t.landing.step7Title,
+      desc: t.landing.step7Desc,
+      isKey: true,
+    },
+  ];
+
+  const CONDITIONS = [
+    t.landing.cond1,
+    t.landing.cond2,
+    t.landing.cond3,
+  ];
+
+  const IMPACT_DATA = [
+    { label: t.landing.funnelReported, value: 40, max: 40, type: '' },
+    { label: t.landing.funnelAccepted, value: 31, max: 40, type: '' },
+    { label: t.landing.funnelClaimed, value: 22, max: 40, type: 'cl' },
+    { label: t.landing.funnelVerified, value: 15, max: 40, type: 'vf' },
+  ];
 
   // Parallax pointer tracking
   useEffect(() => {
@@ -269,20 +271,20 @@ export function LandingPage({ onNavigateToPortal }: LandingPageProps) {
   const getStepStatus = () => {
     if (activeStep < 5) {
       return {
-        title: 'Claimed',
-        desc: 'Not yet confirmed by anyone independent.',
+        title: t.landing.statusClaimedTitle,
+        desc: t.landing.statusClaimedDesc,
         isVerified: false,
       };
     } else if (activeStep === 5) {
       return {
-        title: 'Verification',
-        desc: 'The only step that counts as proof.',
+        title: t.landing.statusVerificationTitle,
+        desc: t.landing.statusVerificationDesc,
         isVerified: true,
       };
     } else {
       return {
-        title: 'Resolved',
-        desc: 'Closed if verified. Disputed if not.',
+        title: t.landing.statusResolvedTitle,
+        desc: t.landing.statusResolvedDesc,
         isVerified: true,
       };
     }
@@ -310,25 +312,21 @@ export function LandingPage({ onNavigateToPortal }: LandingPageProps) {
         <canvas ref={canvasRef} id="pt" aria-hidden="true" />
         <div className="hc">
           <div>
-            <h1>Infrastructure deserves more than promises. It deserves proof.</h1>
-            <p>
-              FURMA connects communities, institutions, technicians, independent verifiers, and
-              funders to make public infrastructure restoration transparent, accountable, and
-              verifiable.
-            </p>
+            <h1>{t.landing.heroTitle}</h1>
+            <p>{t.landing.heroSubtitle}</p>
             <div className="ac">
               <a className="btn p" href="#problem">
-                Explore the Platform
+                {t.landing.explorePlatform}
               </a>
               <a className="btn" href="#how">
-                How It Works
+                {t.landing.howItWorks}
               </a>
               <button
                 className="btn"
                 style={{ borderColor: 'var(--water)', color: 'var(--water)' }}
                 onClick={() => onNavigateToPortal('citizen')}
               >
-                Launch Role Portals &rarr;
+                {t.landing.launchPortals}
               </button>
             </div>
           </div>
@@ -373,40 +371,38 @@ export function LandingPage({ onNavigateToPortal }: LandingPageProps) {
       {/* Problem Section */}
       <section className="band" id="problem">
         <div className="wrap">
-          <h2>Reporting a break is the easy part.</h2>
+          <h2>{t.landing.problemTitle}</h2>
           <p className="muted" style={{ marginTop: '24px' }}>
-            A report records that something is broken. It doesn't bind anyone to fix it, and it
-            doesn't show that it was fixed. The accountability gap sits in the three steps after it.
+            {t.landing.problemSubtitle}
           </p>
           <div className="gap">
             <div>
-              <h3>Report</h3>
-              <p>A community member says a water point has failed.</p>
+              <h3>{t.landing.gapReportTitle}</h3>
+              <p>{t.landing.gapReportDesc}</p>
             </div>
             <div>
-              <h3>Accept responsibility</h3>
-              <p>Someone with authority has to own the incident by name.</p>
+              <h3>{t.landing.gapAcceptTitle}</h3>
+              <p>{t.landing.gapAcceptDesc}</p>
             </div>
             <div>
-              <h3>Repair</h3>
-              <p>A technician does the work and says it's done.</p>
+              <h3>{t.landing.gapRepairTitle}</h3>
+              <p>{t.landing.gapRepairDesc}</p>
             </div>
             <div>
-              <h3>Prove restoration</h3>
-              <p>Someone independent confirms the water is actually flowing.</p>
+              <h3>{t.landing.gapProveTitle}</h3>
+              <p>{t.landing.gapProveDesc}</p>
             </div>
           </div>
-          <p className="gapnote">Without the last step, “repaired” is only a claim.</p>
+          <p className="gapnote">{t.landing.gapNote}</p>
         </div>
       </section>
 
       {/* Proof of Restoration Section */}
       <section id="proof">
         <div className="wrap">
-          <h2>Proof of Restoration</h2>
+          <h2>{t.landing.proofTitle}</h2>
           <p className="muted" style={{ marginTop: '24px' }}>
-            Seven steps. Everything before the sixth is a claim. Scroll to follow an incident from
-            broken to proven.
+            {t.landing.proofSubtitle}
           </p>
           <div className="pf">
             <div className="panel" aria-live="polite">
@@ -442,7 +438,7 @@ export function LandingPage({ onNavigateToPortal }: LandingPageProps) {
       {/* Roles Section */}
       <section className="band" id="how">
         <div className="wrap">
-          <h2>Five roles. One shared record.</h2>
+          <h2>{t.landing.rolesTitle}</h2>
           <div className="tabs" role="tablist" aria-label="Roles" id="tabs">
             {ROLES.map((r, i) => (
               <button
@@ -464,13 +460,13 @@ export function LandingPage({ onNavigateToPortal }: LandingPageProps) {
                 style={{ marginTop: '24px' }}
                 onClick={() => onNavigateToPortal(ROLES[activeRole].roleKey)}
               >
-                Open {ROLES[activeRole].title} Portal &rarr;
+                {t.landing.openRolePortal}
               </button>
             </div>
             <dl>
-              <dt>What they do</dt>
+              <dt>{t.landing.whatTheyDo}</dt>
               <dd>{ROLES[activeRole].do}</dd>
-              <dt>What they can't do</dt>
+              <dt>{t.landing.whatTheyCantDo}</dt>
               <dd>{ROLES[activeRole].cant}</dd>
             </dl>
           </div>
@@ -480,14 +476,12 @@ export function LandingPage({ onNavigateToPortal }: LandingPageProps) {
       {/* Funding Section */}
       <section id="funding">
         <div className="wrap">
-          <h2>Funding follows verification.</h2>
+          <h2>{t.landing.fundingTitle}</h2>
           <p className="muted" style={{ marginTop: '24px' }}>
-            FURMA keeps transparent records on Solana and ties funding to conditions. The record
-            shows what was decided and when. It can't prove water is flowing. The independent
-            verifier does that.
+            {t.landing.fundingSubtitle}
           </p>
           <div className="fd">
-            <div id="cd" role="group" aria-label="Release conditions (demonstration)">
+            <div id="cd" role="group" aria-label="Release conditions">
               {CONDITIONS.map((cond, i) => (
                 <button
                   key={cond}
@@ -502,7 +496,7 @@ export function LandingPage({ onNavigateToPortal }: LandingPageProps) {
             </div>
             <div className={`es ${allConditionsMet ? 'r' : ''}`} id="es">
               <span className="muted" style={{ fontSize: '.88rem' }}>
-                Demonstration escrow
+                {t.landing.demoEscrow}
               </span>
               <div className="bar">
                 <i
@@ -511,11 +505,11 @@ export function LandingPage({ onNavigateToPortal }: LandingPageProps) {
                   }}
                 />
               </div>
-              <strong id="es1">{allConditionsMet ? 'Released' : 'Held'}</strong>
+              <strong id="es1">{allConditionsMet ? t.landing.released : t.landing.held}</strong>
               <small id="es2">
                 {allConditionsMet
-                  ? 'All 3 conditions are met, so the funds are released.'
-                  : `${metConditionsCount} of 3 conditions met. Funds stay in escrow until every condition is satisfied.`}
+                  ? t.landing.fundsReleasedDesc
+                  : t.landing.fundsHeldDesc}
               </small>
             </div>
           </div>
@@ -525,14 +519,13 @@ export function LandingPage({ onNavigateToPortal }: LandingPageProps) {
       {/* Impact Section */}
       <section className="band" id="impact">
         <div className="wrap">
-          <h2>What accountability looks like, measured.</h2>
-          <span className="dm">Demonstration data. These are not real results.</span>
+          <h2>{t.landing.impactTitle}</h2>
+          <span className="dm">{t.landing.demoDataNotice}</span>
           <div
             className="bars"
             id="bars"
             role="img"
             ref={barsRef}
-            aria-label="Demonstration funnel: 40 reported, 31 accepted, 22 repair claims, 15 independently verified."
           >
             {IMPACT_DATA.map((d) => (
               <div key={d.label}>
@@ -546,13 +539,13 @@ export function LandingPage({ onNavigateToPortal }: LandingPageProps) {
                   />
                 </span>
                 <output>
-                  {d.value} of {d.max}
+                  <span className="ltr-val">{d.value}</span> / <span className="ltr-val">{d.max}</span>
                 </output>
               </div>
             ))}
           </div>
           <p className="gapn" id="gapn">
-            7 repairs claimed. Not yet proven.
+            {t.landing.repairsClaimedNotProven}
           </p>
         </div>
       </section>
@@ -560,9 +553,9 @@ export function LandingPage({ onNavigateToPortal }: LandingPageProps) {
       {/* Call To Action */}
       <section className="cta" id="start" aria-labelledby="cth">
         <div className="wrap">
-          <h2 id="cth">Let's make infrastructure accountability measurable.</h2>
+          <h2 id="cth">{t.landing.ctaTitle}</h2>
           <a className="btn p" href="mailto:hello@furma.example?subject=FURMA">
-            Talk to the FURMA team
+            {t.landing.talkToTeam}
           </a>
         </div>
       </section>

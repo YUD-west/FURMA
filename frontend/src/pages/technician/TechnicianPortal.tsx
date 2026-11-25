@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../services/api';
+import { useTranslation } from '../../i18n';
 import type { Incident } from '../../types';
 
 export function TechnicianPortal() {
+  const { t, isRtl } = useTranslation();
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [workDescription, setWorkDescription] = useState('Replaced leather cup seals, adjusted connecting rods, and welded reinforced steel handle.');
   const [parts, setParts] = useState('Afridev U-Seal 63.5mm, Fulcrum Bobbin, Connecting Rod 12mm');
@@ -27,10 +29,10 @@ export function TechnicianPortal() {
         partsReplaced: partsArray,
         evidenceMediaUrls: ['/assets/evidence/repaired-cylinder.jpg', '/assets/evidence/parts-receipt.jpg'],
       });
-      setMessage(res.message || 'Repair claim submitted!');
+      setMessage(res.message || t.technician.claimSuccessMessage);
       loadIncidents();
     } catch {
-      setMessage('Failed to submit repair claim.');
+      setMessage(t.common.error);
     } finally {
       setSubmitting(false);
     }
@@ -40,13 +42,23 @@ export function TechnicianPortal() {
 
   return (
     <div className="wrap" style={{ paddingTop: '100px' }}>
-      <h2>Certified Technician Portal</h2>
+      <h2>{t.technician.title}</h2>
       <p className="muted" style={{ marginTop: '12px' }}>
-        Step 5: Execute repairs and submit evidence. (Important: This is a claim; it is not yet proof until Step 6 verification).
+        {t.technician.subtitle}
       </p>
 
       {message && (
-        <div style={{ marginTop: '20px', padding: '12px 16px', background: 'rgba(141,181,171,.15)', borderLeft: '4px solid var(--water)', color: 'var(--water)', borderRadius: '2px' }}>
+        <div
+          style={{
+            marginTop: '20px',
+            padding: '12px 16px',
+            background: 'rgba(141,181,171,.15)',
+            borderLeft: isRtl ? 'none' : '4px solid var(--water)',
+            borderRight: isRtl ? '4px solid var(--water)' : 'none',
+            color: 'var(--water)',
+            borderRadius: '2px',
+          }}
+        >
           {message}
         </div>
       )}
@@ -54,7 +66,7 @@ export function TechnicianPortal() {
       <div style={{ marginTop: '32px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
         {assignedIncidents.length === 0 ? (
           <div style={{ background: 'var(--earth)', padding: '28px', borderRadius: '4px', border: '1px solid var(--clay)' }}>
-            <p className="muted">No work orders currently assigned.</p>
+            <p className="muted">{t.technician.noWorkOrders}</p>
           </div>
         ) : (
           assignedIncidents.map((inc) => {
@@ -65,13 +77,13 @@ export function TechnicianPortal() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
                   <div>
                     <span style={{ fontSize: '.85rem', color: isClaimed ? 'var(--ochre)' : 'var(--water)' }}>
-                      {isClaimed ? 'Step 5 Claim Submitted — Awaiting Step 6 Verification' : 'Active Work Order Assigned'}
+                      {isClaimed ? t.technician.claimSubmittedAwaiting : t.technician.activeWorkOrder}
                     </span>
                     <h3 style={{ marginTop: '6px' }}>{inc.waterPointName}</h3>
-                    <p className="muted" style={{ margin: '6px 0' }}>Ticket: {inc.ticketNumber} • {inc.description}</p>
+                    <p className="muted" style={{ margin: '6px 0' }}>{t.common.ticket}: <span className="ltr-val">{inc.ticketNumber}</span> • {inc.description}</p>
                   </div>
                   <span style={{ padding: '6px 14px', background: 'var(--clay)', borderRadius: '2px', fontSize: '.85rem' }}>
-                    Status: {inc.status}
+                    {t.common.status}: {isClaimed ? t.statuses.repairClaimed : t.statuses.assigned}
                   </span>
                 </div>
 
@@ -85,7 +97,7 @@ export function TechnicianPortal() {
                   >
                     <div style={{ marginBottom: '16px' }}>
                       <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>
-                        Parts Replaced (comma-separated)
+                        {t.technician.partsReplacedLabel}
                       </label>
                       <input
                         type="text"
@@ -98,7 +110,7 @@ export function TechnicianPortal() {
 
                     <div style={{ marginBottom: '16px' }}>
                       <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>
-                        Work Summary
+                        {t.technician.workDescriptionLabel}
                       </label>
                       <textarea
                         rows={3}
@@ -111,24 +123,24 @@ export function TechnicianPortal() {
 
                     <div style={{ marginBottom: '20px' }}>
                       <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>
-                        Attached Field Photos
+                        {t.technician.claimHashLabel}
                       </label>
-                      <div style={{ padding: '12px', background: 'var(--basalt)', border: '1px dashed var(--stone)', borderRadius: '2px', color: 'var(--stone)', fontSize: '.85rem' }}>
+                      <div className="ltr-val" style={{ padding: '12px', background: 'var(--basalt)', border: '1px dashed var(--stone)', borderRadius: '2px', color: 'var(--stone)', fontSize: '.85rem', width: '100%' }}>
                         ✓ before_repair.jpg, cylinder_disassembled.jpg, parts_invoice.pdf
                       </div>
                     </div>
 
                     <button type="submit" className="btn p" disabled={submitting}>
-                      {submitting ? 'Submitting Claim...' : 'Step 5: Submit Repair Evidence Claim'}
+                      {submitting ? t.common.submitting : t.technician.submitClaimButton}
                     </button>
                   </form>
                 ) : (
                   <div style={{ marginTop: '20px', padding: '16px', background: 'var(--basalt)', border: '1px solid var(--clay)', borderRadius: '2px' }}>
-                    <div style={{ color: 'var(--ochre)', fontWeight: 600 }}>Claim Recorded on Ledger:</div>
+                    <div style={{ color: 'var(--ochre)', fontWeight: 600 }}>{t.technician.claimHashLabel}:</div>
                     <p style={{ fontSize: '.9rem', margin: '6px 0', color: '#d8d0bd' }}>
                       {inc.repairEvidence?.workDescription}
                     </p>
-                    <div style={{ fontSize: '.8rem', color: 'var(--stone)', fontFamily: 'monospace' }}>
+                    <div className="ltr-val" style={{ fontSize: '.8rem', color: 'var(--stone)', fontFamily: 'monospace' }}>
                       SHA-256: {inc.repairEvidence?.evidenceHashSha256}
                     </div>
                   </div>
