@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from '../../i18n';
+import { useTheme } from '../../theme';
 
 interface RoleData {
   title: string;
@@ -15,6 +16,7 @@ interface LandingPageProps {
 
 export function LandingPage({ onNavigateToPortal }: LandingPageProps) {
   const { t, isRtl } = useTranslation();
+  const { resolvedTheme } = useTheme();
   const [activeStep, setActiveStep] = useState(0);
   const [activeRole, setActiveRole] = useState(0);
   const [conditions, setConditions] = useState<boolean[]>([false, false, false]);
@@ -187,7 +189,7 @@ export function LandingPage({ onNavigateToPortal }: LandingPageProps) {
     const frame = () => {
       if (!isIntersecting) return;
       ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = 'rgba(239,232,214,.35)';
+      ctx.fillStyle = resolvedTheme === 'light' ? 'rgba(94, 84, 68, 0.28)' : 'rgba(239, 232, 214, 0.35)';
       for (const p of particles) {
         p.y -= p.v * 16;
         p.x += Math.sin(p.y * 9) * 0.0004;

@@ -137,7 +137,7 @@ export function TechnicianPortal() {
                 ) : (
                   <div style={{ marginTop: '20px', padding: '16px', background: 'var(--basalt)', border: '1px solid var(--clay)', borderRadius: '2px' }}>
                     <div style={{ color: 'var(--ochre)', fontWeight: 600 }}>{t.technician.claimHashLabel}:</div>
-                    <p style={{ fontSize: '.9rem', margin: '6px 0', color: '#d8d0bd' }}>
+                    <p style={{ fontSize: '.9rem', margin: '6px 0', color: 'var(--text-highlight)' }}>
                       {inc.repairEvidence?.workDescription}
                     </p>
                     <div className="ltr-val" style={{ fontSize: '.8rem', color: 'var(--stone)', fontFamily: 'monospace' }}>

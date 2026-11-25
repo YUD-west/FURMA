@@ -14,6 +14,8 @@ export const ar: Translations = {
     backToOverview: '→ العودة إلى النظرة العامة',
     getStarted: 'ابدأ الآن',
     selectLanguage: 'اللغة',
+    settings: 'الإعدادات',
+    themeToggle: 'تبديل المظهر المرئي',
   },
 
   common: {
@@ -372,6 +374,29 @@ export const ar: Translations = {
     directions: 'الاتجاهات ↗',
   },
 
+  settings: {
+    title: 'إعدادات المنصة والتفضيلات',
+    subtitle: 'تخصيص مظهر التطبيق المرئي، واللغة، وتفضيلات الجهاز',
+    themeSectionTitle: 'مظهر التطبيق (Theme)',
+    themeSectionDesc: 'اختر المظهر المرئي المفضل لديك أو قم بمطابقة إعدادات جهازك تلقائياً',
+    themeLight: 'الوضع الفاتح (Light)',
+    themeLightDesc: 'مظهر ترابي فاتح ودافئ مع نصوص عالية التباين ووضوح فائق',
+    themeDark: 'الوضع الداكن (Dark)',
+    themeDarkDesc: 'درجات البازلت والطين الداكن المريحة للعين في الإضاءة المنخفضة',
+    themeSystem: 'تلقائي حسب النظام (System)',
+    themeSystemDesc: 'التبديل التلقائي لمطابقة إعدادات مظهر هاتفك أو متصفحك',
+    languageSectionTitle: 'اللغة والتوطين',
+    languageSectionDesc: 'اختر لغتك المفضلة لكافة أقسام المنصة',
+    systemInfoTitle: 'معلومات النظام والاتصال',
+    versionLabel: 'إصدار التطبيق',
+    networkLabel: 'شبكة البلوكشين',
+    storageLabel: 'حفظ التفضيلات',
+    storageActive: 'نشط (localStorage & IndexedDB)',
+    themeChangedNotice: 'تم تحديث وحفظ تفضيل المظهر بنجاح.',
+    activeThemeBadge: 'نشط',
+    currentlyActive: 'المظهر الحالي',
+  },
+
   footer: {
     aboutText:
       'منصة للمساءلة عن البنية التحتية العامة، تبدأ بمشاريع مياه الشرب المجتمعية في إثيوبيا. لا يكتمل الإصلاح إلا عندما يثبته طرف مستقل.',
@@ -385,5 +410,6 @@ export const ar: Translations = {
     homeOverviewLink: 'الرئيسية ونظرة عامة',
     contactTeamLink: 'فريق العمل والتواصل',
     solanaNetworkLink: 'شبكة سولانا للبلوكشين',
+    settingsLink: 'الإعدادات والمظهر',
   },
 };

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useTranslation } from '../../i18n';
+import { useTheme } from '../../theme';
 import {
   geoService,
   type GeoSearchResult,
@@ -32,6 +33,7 @@ export function EthiopiaInteractiveMap({
   height = '620px',
 }: EthiopiaMapProps) {
   const { t, isRtl } = useTranslation();
+  const { resolvedTheme } = useTheme();
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
@@ -50,7 +52,12 @@ export function EthiopiaInteractiveMap({
   const [showAdminBoundaries, setShowAdminBoundaries] = useState(true);
   const [showHydrology, setShowHydrology] = useState(true);
   const [showFacilities, setShowFacilities] = useState(true);
-  const [tileMode, setTileMode] = useState<'DARK' | 'STREET'>('DARK');
+  const [tileMode, setTileMode] = useState<'DARK' | 'STREET'>(() => (resolvedTheme === 'light' ? 'STREET' : 'DARK'));
+
+  // Sync default tileMode with active resolved theme
+  useEffect(() => {
+    setTileMode(resolvedTheme === 'light' ? 'STREET' : 'DARK');
+  }, [resolvedTheme]);
 
   // Location Picker State
   const [isPickerMode, setIsPickerMode] = useState(false);
@@ -168,10 +175,10 @@ export function EthiopiaInteractiveMap({
         });
 
         rect.bindPopup(`
-          <div style="font-family: inherit; color: #1a1712; padding: 4px;">
-            <strong style="color: #2b251c; font-size: 1rem;">${div.name} (${div.level})</strong>
-            <p style="margin: 4px 0; font-size: .85rem; color: #555;">${div.localNameAmharic || ''} ${div.localNameOromo ? '• ' + div.localNameOromo : ''}</p>
-            <div style="font-size: .75rem; color: #888; border-top: 1px solid #ddd; padding-top: 4px; margin-top: 6px;">
+          <div style="font-family: inherit; color: var(--ivory); padding: 4px;">
+            <strong style="color: var(--ivory); font-size: 1rem;">${div.name} (${div.level})</strong>
+            <p style="margin: 4px 0; font-size: .85rem; color: var(--stone);">${div.localNameAmharic || ''} ${div.localNameOromo ? '• ' + div.localNameOromo : ''}</p>
+            <div style="font-size: .75rem; color: var(--stone); border-top: 1px solid var(--clay); padding-top: 4px; margin-top: 6px;">
               ${t.map.sourceLabel}: ${div.code} • UN OCHA COD-AB
             </div>
           </div>
@@ -206,10 +213,10 @@ export function EthiopiaInteractiveMap({
 
       const marker = L.marker([feat.coordinates.lat, feat.coordinates.lng], { icon: customIcon });
       marker.bindPopup(`
-        <div style="font-family: inherit; color: #1a1712; padding: 4px;">
-          <strong style="color: #2b251c; font-size: .95rem;">${feat.name}</strong>
-          <div style="font-size: .8rem; color: #666; margin: 2px 0;">${feat.category.replace('_', ' ')} • ${feat.localName || ''}</div>
-          <div style="font-size: .75rem; color: #888; margin-top: 4px;">${t.map.sourceLabel}: ${feat.source}</div>
+        <div style="font-family: inherit; color: var(--ivory); padding: 4px;">
+          <strong style="color: var(--ivory); font-size: .95rem;">${feat.name}</strong>
+          <div style="font-size: .8rem; color: var(--stone); margin: 2px 0;">${feat.category.replace('_', ' ')} • ${feat.localName || ''}</div>
+          <div style="font-size: .75rem; color: var(--stone); margin-top: 4px;">${t.map.sourceLabel}: ${feat.source}</div>
         </div>
       `);
 
@@ -298,7 +305,7 @@ export function EthiopiaInteractiveMap({
         html: `
           <div style="position: relative; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center;">
             <div class="${iconPulse}" style="position: absolute; width: 32px; height: 32px; border-radius: 50%; background: ${markerColor}; opacity: 0.25;"></div>
-            <div style="width: 22px; height: 22px; border-radius: 50%; background: #1a1712; border: 2.5px solid ${markerColor}; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 8px rgba(0,0,0,0.6); z-index: 2;">
+            <div style="width: 22px; height: 22px; border-radius: 50%; background: var(--basalt); border: 2.5px solid ${markerColor}; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 8px rgba(0,0,0,0.4); z-index: 2;">
               <span style="font-size: 11px;">💧</span>
             </div>
           </div>
@@ -312,20 +319,20 @@ export function EthiopiaInteractiveMap({
       const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${wp.latitude},${wp.longitude}`;
 
       marker.bindPopup(`
-        <div style="font-family: inherit; color: #1a1712; padding: 6px; min-width: 220px;">
+        <div style="font-family: inherit; color: var(--ivory); padding: 6px; min-width: 220px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-            <span style="font-size: .75rem; color: #888; font-weight: 600;">${wp.code}</span>
-            <span style="font-size: .72rem; padding: 2px 6px; border-radius: 2px; font-weight: 600; background: ${isBroken ? 'rgba(192,146,79,.2)' : 'rgba(93,173,226,.2)'}; color: ${isBroken ? '#c0924f' : '#2980b9'};">
+            <span style="font-size: .75rem; color: var(--stone); font-weight: 600;">${wp.code}</span>
+            <span style="font-size: .72rem; padding: 2px 6px; border-radius: 2px; font-weight: 600; background: ${isBroken ? 'var(--badge-ochre-bg)' : 'var(--badge-water-bg)'}; color: ${isBroken ? 'var(--ochre)' : 'var(--water)'};">
               ${isBroken ? t.map.repairNeeded : t.map.operational}
             </span>
           </div>
-          <h4 style="margin: 4px 0 6px; font-size: .95rem; color: #2b251c;">${wp.name}</h4>
-          <div style="font-size: .82rem; color: #555; line-height: 1.4;">
+          <h4 style="margin: 4px 0 6px; font-size: .95rem; color: var(--ivory);">${wp.name}</h4>
+          <div style="font-size: .82rem; color: var(--stone); line-height: 1.4;">
             ${wp.hardwareType}<br />
             <strong>${t.common.location}:</strong> ${wp.kebele}, ${wp.woreda}, ${wp.region}
           </div>
           <div style="margin-top: 10px; display: flex; gap: 8px;">
-            <a href="${directionsUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 4px 8px; font-size: .75rem; background: #2b251c; color: #e6ded1; text-decoration: none; border-radius: 2px;">
+            <a href="${directionsUrl}" target="_blank" rel="noopener noreferrer" style="display: inline-block; padding: 5px 10px; font-size: .75rem; background: var(--ivory); color: var(--basalt); text-decoration: none; border-radius: 2px; font-weight: 500;">
               ${t.map.directions}
             </a>
           </div>
@@ -389,7 +396,7 @@ export function EthiopiaInteractiveMap({
       html: `
         <div style="position: relative; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;">
           <div style="width: 28px; height: 28px; border-radius: 50% 50% 50% 0; background: #5dade2; transform: rotate(-45deg); border: 2px solid #ffffff; box-shadow: 0 4px 10px rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center;">
-            <div style="width: 8px; height: 8px; border-radius: 50%; background: #1a1712;"></div>
+            <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--basalt);"></div>
           </div>
         </div>
       `,
@@ -681,7 +688,7 @@ export function EthiopiaInteractiveMap({
           height,
           borderRadius: '2px',
           border: '1px solid var(--clay)',
-          background: '#151310',
+          background: 'var(--map-bg)',
           position: 'relative',
         }}
       />
@@ -744,7 +751,7 @@ export function EthiopiaInteractiveMap({
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(0,0,0,0.85)',
+            background: 'var(--modal-overlay)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

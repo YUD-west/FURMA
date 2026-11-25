@@ -14,6 +14,8 @@ export const am: Translations = {
     backToOverview: '← ወደ አጠቃላይ እይታ ተመለስ',
     getStarted: 'ይጀምሩ',
     selectLanguage: 'ቋንቋ',
+    settings: 'ቅንብሮች',
+    themeToggle: 'የእይታ ገጽታ ሁነታን ቀይር',
   },
 
   common: {
@@ -372,6 +374,29 @@ export const am: Translations = {
     directions: 'አቅጣጫዎች ↗',
   },
 
+  settings: {
+    title: 'የመድረክ ቅንብሮች እና ምርጫዎች',
+    subtitle: 'የእይታ ገጽታዎን፣ ቋንቋዎን እና የመሳሪያ ምርጫዎችን ያስተካክሉ',
+    themeSectionTitle: 'የእይታ ገጽታ ሁነታ (Theme)',
+    themeSectionDesc: 'የሚመርጡትን ገጽታ ይምረጡ ወይም ከመሳሪያዎ ቅንብሮች ጋር በራስ-ሰር ያስተካክሉ',
+    themeLight: 'ብርሃን ሁነታ (Light)',
+    themeLightDesc: 'ተፈጥራዊ ሞቅ ያለ የወረቀት ገጽታ ከከፍተኛ የንፅፅር ፅሁፍ ጋር',
+    themeDark: 'ጨለማ ሁነታ (Dark)',
+    themeDarkDesc: 'ለዓይን ምቹ የሆኑ ጥቁር የባዝልት እና የሸክላ ቀለሞች',
+    themeSystem: 'የስርዓቱ בריረት (System Default)',
+    themeSystemDesc: 'ከስልክዎ ወይም ከኮምፒውተርዎ የስርዓት ገጽታ ጋር በራስ-ሰር ይጣጣማል',
+    languageSectionTitle: 'ቋንቋ እና አካባቢያዊነት',
+    languageSectionDesc: 'ለመላው መድረክ የሚመርጡትን ቋንቋ ይምረጡ',
+    systemInfoTitle: 'የስርዓት እና የግንኙነት መረጃ',
+    versionLabel: 'የመተግበሪያ ስሪት',
+    networkLabel: 'የብሎክቼይን አውታረ መረብ',
+    storageLabel: 'የምርጫዎች ማከማቻ',
+    storageActive: 'ንቁ ነው (localStorage & IndexedDB)',
+    themeChangedNotice: 'የገጽታ ምርጫ በተሳካ ሁኔታ ተቀይሯል እና ተቀምጧል።',
+    activeThemeBadge: 'ንቁ',
+    currentlyActive: 'አሁን የሚሰራበት ገጽታ',
+  },
+
   footer: {
     aboutText:
       'በኢትዮጵያ ማህበረሰብ ውሃ ጀምሮ ለህዝብ መሰረተ ልማት የተዘጋጀ የተጠያቂነት መድረክ። ጥገና የሚጠናቀቀው ገለልተኛ አካል በአካል ሲያረጋግጠው ብቻ ነው።',
@@ -385,5 +410,6 @@ export const am: Translations = {
     homeOverviewLink: 'ዋና ገጽ',
     contactTeamLink: 'ቡድኑን ያነጋግሩ',
     solanaNetworkLink: 'የሶላና ኔትወርክ',
+    settingsLink: 'ቅንብሮች እና ገጽታ',
   },
 };

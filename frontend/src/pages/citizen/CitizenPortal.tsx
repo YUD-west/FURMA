@@ -279,7 +279,7 @@ export function CitizenPortal() {
                     </span>
                   </div>
 
-                  <p style={{ margin: '14px 0 16px', fontSize: '.92rem', color: '#d8d0bd' }}>
+                  <p style={{ margin: '14px 0 16px', fontSize: '.92rem', color: 'var(--text-highlight)' }}>
                     <strong>{t.citizen.issueReported}:</strong> {inc.description}
                   </p>
 
@@ -410,7 +410,7 @@ export function CitizenPortal() {
                       <p style={{ margin: '8px 0', fontSize: '.88rem', color: 'var(--ivory)' }}>
                         <strong>{t.citizen.rejectionReasonLabel}:</strong> {inc.verification?.notes || 'Physical inspection on-site confirmed that water is NOT flowing from the tap. Hardware failure persists.'}
                       </p>
-                      <div style={{ fontSize: '.82rem', color: '#e8c992', marginTop: '6px' }}>
+                      <div style={{ fontSize: '.82rem', color: 'var(--ochre)', marginTop: '6px' }}>
                         🛡️ <strong>{t.citizen.antiCollusionProtection}</strong>
                       </div>
                       <div style={{ fontSize: '.82rem', color: 'var(--stone)', marginTop: '4px' }}>

@@ -14,6 +14,8 @@ export const om: Translations = {
     backToOverview: '← Gara Waliigalatti Deebi\'i',
     getStarted: 'Jalqabi',
     selectLanguage: 'Afaan',
+    settings: 'Qindaa\'ina',
+    themeToggle: 'Bifa Mul\'ataa Jijjiiri',
   },
 
   common: {
@@ -372,6 +374,29 @@ export const om: Translations = {
     directions: 'Kallattii ↗',
   },
 
+  settings: {
+    title: 'Qindaa\'ina Sirnichaa fi Filannoowwan',
+    subtitle: 'Bifa mul\'ata, afaan, fi filannoowwan bilbila keessanii jijjiiraa',
+    themeSectionTitle: 'Haala Bifa Mul\'ataa (Theme)',
+    themeSectionDesc: 'Haala mul\'ata jaallattan filadhaa yookiin qindaa\'ina bilbila keessanii hordofaa',
+    themeLight: 'Bifa Ifaa (Light)',
+    themeLightDesc: 'Bifa lafaa ifaa ta\'ee fi barreeffama ifatti mul\'atu qabu',
+    themeDark: 'Bifa Dukkanaa (Dark)',
+    themeDarkDesc: 'Halluu dhagaa fi dhoqqee dukkanaawaa ijaaf mijatu',
+    themeSystem: 'Akka Sirna Bilbilaa (System)',
+    themeSystemDesc: 'Ofumaan qindaa\'ina sirna meeshaa keessanii wajjin walsima',
+    languageSectionTitle: 'Afaan fi Naannoolee',
+    languageSectionDesc: 'Afaan guutummaa sirnichaatiif barbaaddan filadhaa',
+    systemInfoTitle: 'Odeeffannoo Sirnaa fi Walqunnamtii',
+    versionLabel: 'Gosa Moobaayilaa',
+    networkLabel: 'Netwoorkii Biriijii',
+    storageLabel: 'Kuusaa Filannoo',
+    storageActive: 'Hojjataa Jira (localStorage)',
+    themeChangedNotice: 'Filannoon bifa mul\'ataa jijjiiramee kuufameera.',
+    activeThemeBadge: 'HOJJATAA JIRA',
+    currentlyActive: 'Amma Kan Hojjatu',
+  },
+
   footer: {
     aboutText:
       'Sirna itti-gaafatamummaa bu\'uura misooma hawaasaa, bishaan dhugaatii Itoophiyaa irraa jalqabe. Suuphaan kan xumuramu yoo qaamni walaba ta\'e mirkaneesse qofa.',
@@ -385,5 +410,6 @@ export const om: Translations = {
     homeOverviewLink: 'Waliigala Duraa',
     contactTeamLink: 'Garee Qunnamaa',
     solanaNetworkLink: 'Netwoorkii Solana',
+    settingsLink: 'Qindaa\'ina fi Bifa Mul\'ataa',
   },
 };

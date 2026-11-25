@@ -6,6 +6,7 @@ import { InstitutionPortal } from './pages/institution/InstitutionPortal';
 import { TechnicianPortal } from './pages/technician/TechnicianPortal';
 import { VerifierPortal } from './pages/verifier/VerifierPortal';
 import { FunderPortal } from './pages/funder/FunderPortal';
+import { SettingsPortal } from './pages/settings/SettingsPortal';
 import { EthiopiaInteractiveMap } from './components/EthiopiaMap/EthiopiaInteractiveMap';
 
 export default function App() {
@@ -29,6 +30,8 @@ export default function App() {
         return <VerifierPortal />;
       case 'funder':
         return <FunderPortal />;
+      case 'settings':
+        return <SettingsPortal onNavigate={(view) => setCurrentView(view)} />;
       case 'public':
       default:
         return <LandingPage onNavigateToPortal={(role) => setCurrentView(role)} />;

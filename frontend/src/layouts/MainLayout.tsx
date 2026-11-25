@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation, type Language } from '../i18n';
+import { useTheme } from '../theme';
 
 interface MainLayoutProps {
   currentView: string;
@@ -11,6 +12,7 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { t, language, setLanguage, supportedLanguages, isRtl } = useTranslation();
+  const { theme, resolvedTheme, toggleTheme } = useTheme();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -78,6 +80,32 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
                 ))}
               </select>
             </div>
+
+            {/* Global Theme Toggle Button */}
+            <button
+              type="button"
+              className="btn"
+              onClick={toggleTheme}
+              title={t.nav.themeToggle}
+              aria-label={t.nav.themeToggle}
+              style={{
+                padding: '5px 10px',
+                fontSize: '.82rem',
+                border: '1px solid var(--clay)',
+                background: 'var(--basalt)',
+                color: 'var(--ivory)',
+                borderRadius: '2px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                cursor: 'pointer',
+              }}
+            >
+              <span>{resolvedTheme === 'dark' ? '🌙' : '☀️'}</span>
+              <span style={{ fontSize: '.74rem', color: 'var(--stone)' }}>
+                {theme === 'system' ? 'Auto' : resolvedTheme === 'dark' ? 'Dark' : 'Light'}
+              </span>
+            </button>
 
             <button
               id="nb"
@@ -160,6 +188,16 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
             >
               {t.nav.funder}
             </a>
+            <a
+              href="#settings"
+              style={{ color: currentView === 'settings' ? 'var(--water)' : undefined, fontWeight: currentView === 'settings' ? 600 : undefined }}
+              onClick={(e) => {
+                e.preventDefault();
+                handleNav('settings');
+              }}
+            >
+              ⚙️ {t.nav.settings}
+            </a>
 
             {currentView !== 'public' ? (
               <button
@@ -206,6 +244,7 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
           <div>
             <h4>{t.footer.platformTitle}</h4>
             <a href="#top" onClick={(e) => { e.preventDefault(); handleNav('public'); }}>{t.footer.homeOverviewLink}</a>
+            <a href="#settings" onClick={(e) => { e.preventDefault(); handleNav('settings'); }}>⚙️ {t.footer.settingsLink}</a>
             <a href="mailto:hello@furma.example?subject=FURMA">{t.footer.contactTeamLink}</a>
             <a href="https://solana.com" target="_blank" rel="noreferrer">{t.footer.solanaNetworkLink}</a>
           </div>

@@ -14,6 +14,8 @@ export const en: Translations = {
     backToOverview: '← Back to Overview',
     getStarted: 'Get Started',
     selectLanguage: 'Language',
+    settings: 'Settings',
+    themeToggle: 'Switch Visual Theme',
   },
 
   common: {
@@ -376,6 +378,29 @@ export const en: Translations = {
     directions: 'Directions ↗',
   },
 
+  settings: {
+    title: 'Platform Settings & Preferences',
+    subtitle: 'Customize your visual theme, language, and device preferences',
+    themeSectionTitle: 'Theme Mode',
+    themeSectionDesc: 'Choose your preferred visual appearance or follow your device settings',
+    themeLight: 'Light Mode',
+    themeLightDesc: 'Natural warm earth parchment aesthetic with high-contrast readable text',
+    themeDark: 'Dark Mode',
+    themeDarkDesc: 'Deep basalt and dark clay tones optimized for low-light environments',
+    themeSystem: 'System Default',
+    themeSystemDesc: 'Automatically switch based on your operating system or device settings',
+    languageSectionTitle: 'Language & Localization',
+    languageSectionDesc: 'Select your preferred native language for the entire platform',
+    systemInfoTitle: 'System & Connectivity',
+    versionLabel: 'Application Version',
+    networkLabel: 'Blockchain Network',
+    storageLabel: 'Preferences Persistence',
+    storageActive: 'Active (localStorage & IndexedDB)',
+    themeChangedNotice: 'Theme preference updated and saved successfully.',
+    activeThemeBadge: 'ACTIVE',
+    currentlyActive: 'Currently Active',
+  },
+
   footer: {
     aboutText:
       'A public infrastructure accountability platform, starting with community water in Ethiopia. A repair is complete only when someone independent has proven it.',
@@ -389,5 +414,6 @@ export const en: Translations = {
     homeOverviewLink: 'Home Overview',
     contactTeamLink: 'Contact Team',
     solanaNetworkLink: 'Solana Network',
+    settingsLink: 'Settings & Appearance',
   },
 };

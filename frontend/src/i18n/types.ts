@@ -28,6 +28,8 @@ export interface Translations {
     backToOverview: string;
     getStarted: string;
     selectLanguage: string;
+    settings: string;
+    themeToggle: string;
   };
 
   // Common UI elements
@@ -381,6 +383,30 @@ export interface Translations {
     directions: string;
   };
 
+  // Settings & Theme
+  settings: {
+    title: string;
+    subtitle: string;
+    themeSectionTitle: string;
+    themeSectionDesc: string;
+    themeLight: string;
+    themeLightDesc: string;
+    themeDark: string;
+    themeDarkDesc: string;
+    themeSystem: string;
+    themeSystemDesc: string;
+    languageSectionTitle: string;
+    languageSectionDesc: string;
+    systemInfoTitle: string;
+    versionLabel: string;
+    networkLabel: string;
+    storageLabel: string;
+    storageActive: string;
+    themeChangedNotice: string;
+    activeThemeBadge: string;
+    currentlyActive: string;
+  };
+
   // Footer
   footer: {
     aboutText: string;
@@ -394,5 +420,6 @@ export interface Translations {
     homeOverviewLink: string;
     contactTeamLink: string;
     solanaNetworkLink: string;
+    settingsLink: string;
   };
 }

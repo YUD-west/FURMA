@@ -93,7 +93,7 @@ export function PublicTimeline() {
               </span>
             </div>
 
-            <p style={{ margin: '14px 0', fontSize: '.92rem', color: '#d8d0bd' }}>
+            <p style={{ margin: '14px 0', fontSize: '.92rem', color: 'var(--text-highlight)' }}>
               {incident.description}
             </p>
 
