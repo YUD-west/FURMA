@@ -23,10 +23,10 @@ export const submitRepairClaim = async (req: AuthenticatedRequest, res: Response
     return res.status(404).json({ error: `Incident not found with ID ${incidentId}` });
   }
 
-  // State machine check: incident must be ASSIGNED
-  if (incident.status !== 'ASSIGNED') {
+  // State machine check: incident must be ASSIGNED or DISPUTED (for re-work claim)
+  if (incident.status !== 'ASSIGNED' && incident.status !== 'DISPUTED') {
     return res.status(400).json({
-      error: `Invalid State Transition: Repair claim can only be submitted for ASSIGNED incidents. Current: ${incident.status}`,
+      error: `Invalid State Transition: Repair claim can only be submitted for ASSIGNED or DISPUTED incidents. Current: ${incident.status}`,
     });
   }
 

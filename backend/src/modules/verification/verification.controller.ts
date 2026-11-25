@@ -5,8 +5,8 @@ import { incidentDatabase } from '../incidents/incidents.controller.js';
 
 const submitVerificationSchema = z.object({
   isRestored: z.boolean(),
-  waterFlowVideoUrl: z.string().min(1, 'Water flow proof video URL is required'),
-  flowRateLitersPerMin: z.number().positive('Flow rate must be a positive number').optional(),
+  waterFlowVideoUrl: z.string().optional().default(''),
+  flowRateLitersPerMin: z.number().min(0, 'Flow rate cannot be negative').optional(),
   verifierLatitude: z.number().min(-90).max(90),
   verifierLongitude: z.number().min(-180).max(180),
   notes: z.string().optional(),

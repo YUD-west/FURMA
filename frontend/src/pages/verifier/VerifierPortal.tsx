@@ -42,11 +42,13 @@ export function VerifierPortal() {
       const lng = liveGps?.lng || 37.8532;
       const res = await api.submitVerification(incidentId, {
         isRestored,
-        waterFlowVideoUrl: capturedVideoName ? `/uploads/${capturedVideoName}` : videoUrl,
-        flowRateLitersPerMin: flowRate,
+        waterFlowVideoUrl: isRestored ? (capturedVideoName ? `/uploads/${capturedVideoName}` : videoUrl) : '',
+        flowRateLitersPerMin: isRestored ? flowRate : 0,
         verifierLatitude: lat,
         verifierLongitude: lng,
-        notes,
+        notes: isRestored
+          ? notes
+          : 'Inspection failed on-site: Water is NOT flowing. Work order returned for re-work. Escrow payout locked.',
       });
 
       if (isRestored) {

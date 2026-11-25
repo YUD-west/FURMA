@@ -144,6 +144,16 @@ export const api = {
     return res.json();
   },
 
+  async disputeIncident(incidentId: string, notes?: string, coordinates?: { lat: number; lng: number }): Promise<any> {
+    const headers = await getAuthHeaders('CITIZEN');
+    const res = await fetch(`${API_BASE_URL}/incidents/${incidentId}/dispute`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ notes, coordinates }),
+    });
+    return res.json();
+  },
+
   async acceptResponsibility(incidentId: string, institutionName?: string): Promise<any> {
     const headers = await getAuthHeaders('INSTITUTION');
     const res = await fetch(`${API_BASE_URL}/incidents/${incidentId}/accept`, {

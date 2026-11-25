@@ -225,8 +225,85 @@ async function runVerificationSuite() {
     assert.strictEqual(escrowRes.data.incident.status, 'CLOSED');
     console.log('✅ Step 7: Conditional escrow disbursed and incident marked CLOSED');
 
+    // 11. Step 8: NOT REPAIRED / DISPUTED WORKFLOW & ESCROW LOCK ENFORCEMENT
+    // Create an incident where technician claims repair, but water is NOT flowing
+    const failedIncidentRes = await testRequest(
+      server,
+      '/api/v1/incidents',
+      'POST',
+      {
+        waterPointId: 'wp-am-03',
+        waterPointCode: 'WP-ETH-AM-004',
+        waterPointName: 'Ambo Market Solar Water Kiosk',
+        description: 'Solar pump inverter failure. Tap yields 0 water.',
+        breakageCategory: 'ELECTRICAL',
+      },
+      { Authorization: `Bearer ${citizenToken}` }
+    );
+    const failedIncId = failedIncidentRes.data.data.id;
+
+    await testRequest(server, `/api/v1/incidents/${failedIncId}/accept`, 'PATCH', { institutionName: 'Ambo Water & Energy Bureau' }, { Authorization: `Bearer ${instToken}` });
+    await testRequest(server, `/api/v1/incidents/${failedIncId}/assign`, 'PATCH', { technicianId: 'usr-tech-01', technicianName: 'Desta Alemayehu' }, { Authorization: `Bearer ${instToken}` });
+    await testRequest(server, '/api/v1/repairs', 'POST', { incidentId: failedIncId, workDescription: 'Reset inverter breaker', partsReplaced: ['Breaker 20A'] }, { Authorization: `Bearer ${techToken}` });
+
+    // Verifier inspects on-site and finds water is NOT flowing (isRestored: false)
+    const disputeRes = await testRequest(
+      server,
+      `/api/v1/verification/${failedIncId}/verify`,
+      'POST',
+      {
+        isRestored: false,
+        waterFlowVideoUrl: '/assets/evidence/dry-tap.mp4',
+        flowRateLitersPerMin: 0,
+        verifierLatitude: 8.9830,
+        verifierLongitude: 37.8560,
+        notes: 'Inspection failed: Inverter trips immediately and water flow is 0.0 L/min. Water is NOT flowing.',
+      },
+      { Authorization: `Bearer ${verifierToken}` }
+    );
+    assert.strictEqual(disputeRes.status, 200, 'Verification dispute logging failed');
+    assert.strictEqual(disputeRes.data.status, 'DISPUTED');
+    console.log('✅ Step 8A: Independent Verifier logged NOT REPAIRED outcome (Status: DISPUTED)');
+
+    // Attempt to disburse escrow on DISPUTED incident -> MUST BE STRICTLY BLOCKED!
+    const disputedEscrowId = `esc-disputed-${failedIncId}`;
+    escrowDatabase.push({
+      id: disputedEscrowId,
+      incidentId: failedIncId,
+      funderName: 'Oromia Rural Water Restoration Fund',
+      amountSol: 15.0,
+      status: 'HELD',
+      conditions: {
+        repairClaimSubmitted: true,
+        independentlyVerified: false,
+        noOpenDisputes: false,
+      },
+      createdAt: new Date().toISOString(),
+    });
+
+    const blockedEscrowRes = await testRequest(
+      server,
+      `/api/v1/funding/escrow/${disputedEscrowId}/release`,
+      'POST'
+    );
+    assert.strictEqual(blockedEscrowRes.status, 400, 'Escrow release was not blocked for DISPUTED incident!');
+    assert.ok(blockedEscrowRes.data.error.includes('Funding Release Blocked'), 'Expected funding release blocked error message');
+    console.log('✅ Step 8B: Escrow disbursement strictly locked for NOT REPAIRED / DISPUTED incident (Returned 400 Bad Request)');
+
+    // Citizen Dispute Feedback Action test
+    const citizenDisputeRes = await testRequest(
+      server,
+      `/api/v1/incidents/${failedIncId}/dispute`,
+      'POST',
+      { notes: 'Community resident confirmed water is still not flowing from the tap.' },
+      { Authorization: `Bearer ${citizenToken}` }
+    );
+    assert.strictEqual(citizenDisputeRes.status, 200, 'Citizen dispute feedback failed');
+    assert.strictEqual(citizenDisputeRes.data.status, 'DISPUTED');
+    console.log('✅ Step 8C: Citizen direct community dispute feedback logged successfully');
+
     console.log('\n======================================================');
-    console.log('🎉 ALL 10 RESTORATION & SECURITY SUITE TESTS PASSED');
+    console.log('🎉 ALL 13 RESTORATION & SECURITY SUITE TESTS PASSED');
     console.log('======================================================\n');
   } finally {
     server.close();

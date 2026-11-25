@@ -81,14 +81,109 @@ export const incidentDatabase: StoredIncident[] = [
       completedAt: new Date(Date.now() - 3600000).toISOString(),
     },
     auditLog: [
-      { action: 'REPORTED', actor: 'Chala Dibaba', timestamp: new Date(Date.now() - 172800000).toISOString() },
-      { action: 'CORROBORATED', actor: 'Almaz Bekele + 2 others', timestamp: new Date(Date.now() - 150000000).toISOString() },
-      { action: 'ACCEPTED', actor: 'Ambo Water & Energy Bureau', timestamp: new Date(Date.now() - 120000000).toISOString() },
-      { action: 'ASSIGNED', actor: 'Desta Alemayehu assigned by Institution', timestamp: new Date(Date.now() - 90000000).toISOString() },
-      { action: 'REPAIR_CLAIMED', actor: 'Desta Alemayehu submitted claim & parts log', timestamp: new Date(Date.now() - 3600000).toISOString() },
+      { action: 'REPORTED', actor: 'Chala Dibaba', timestamp: new Date(Date.now() - 172800000).toISOString(), details: 'Broken pump handle and dry borehole' },
+      { action: 'CORROBORATED', actor: 'Almaz Bekele + 2 others', timestamp: new Date(Date.now() - 150000000).toISOString(), details: '3 community residents confirmed zero flow' },
+      { action: 'ACCEPTED', actor: 'Ambo Water & Energy Bureau', timestamp: new Date(Date.now() - 120000000).toISOString(), details: 'Institution formally accepted responsibility with 48h SLA' },
+      { action: 'ASSIGNED', actor: 'Ambo Water & Energy Bureau', timestamp: new Date(Date.now() - 90000000).toISOString(), details: 'Dispatched work order to technician Desta Alemayehu' },
+      { action: 'REPAIR_CLAIMED', actor: 'Desta Alemayehu (Certified Pump Tech)', timestamp: new Date(Date.now() - 3600000).toISOString(), details: 'Technician claimed repair: replaced U-Seal and handle. Awaiting independent verification.' },
     ],
     createdAt: new Date(Date.now() - 172800000).toISOString(),
     updatedAt: new Date(Date.now() - 3600000).toISOString(),
+  },
+  {
+    id: 'inc-ambo-002',
+    ticketNumber: 'FURMA-2026-002',
+    waterPointId: 'wp-am-02',
+    waterPointCode: 'WP-ETH-AM-003',
+    waterPointName: 'Ambo Senkele Spring Catchment',
+    reporterId: 'usr-citizen-02',
+    reporterName: 'Almaz Bekele',
+    institutionId: 'usr-institution-01',
+    institutionName: 'Ambo Water & Energy Bureau',
+    assignedTechId: 'usr-tech-01',
+    assignedTechName: 'Desta Alemayehu (Certified Pump Tech)',
+    status: 'VERIFIED',
+    description: 'Main distribution valve seized and pipeline coupling cracked, cutting off water supply to 850 villagers.',
+    breakageCategory: 'PIPE_LEAK',
+    evidenceMediaUrls: ['/assets/evidence/broken-handle.jpg'],
+    corroborations: [
+      { userId: 'usr-cit-01', userName: 'Chala Dibaba', createdAt: new Date(Date.now() - 240000000).toISOString() },
+      { userId: 'usr-cit-03', userName: 'Tolosa Geda', createdAt: new Date(Date.now() - 230000000).toISOString() },
+    ],
+    repairEvidence: {
+      workDescription: 'Replaced 2-inch gate valve, installed high-pressure compression coupling, and flushed sediment lines.',
+      partsReplaced: ['2" Brass Gate Valve', 'HDPE Compression Coupling 63mm', 'Teflon Sealing Tape'],
+      evidenceMediaUrls: ['/assets/evidence/repaired-cylinder.jpg'],
+      evidenceHashSha256: 'a1b2c3d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef0',
+      completedAt: new Date(Date.now() - 86400000).toISOString(),
+    },
+    verification: {
+      verifierId: 'usr-verifier-01',
+      verifierName: 'Meron Haile (WaterWitness Independent Audit)',
+      isRestored: true,
+      waterFlowVideoUrl: '/assets/evidence/continuous-flow-60s.mp4',
+      flowRateLitersPerMin: 15.2,
+      verifierCoordinates: { lat: 8.9812, lng: 37.854 },
+      notes: 'Physical restoration confirmed on-site. Continuous clear water flowing at 15.2 L/min measured via 20L calibrated bucket test. Device GPS within 6 meters.',
+      verifiedAt: new Date(Date.now() - 43200000).toISOString(),
+    },
+    auditLog: [
+      { action: 'REPORTED', actor: 'Almaz Bekele', timestamp: new Date(Date.now() - 300000000).toISOString(), details: 'Spring line dry' },
+      { action: 'CORROBORATED', actor: 'Chala Dibaba + 1 other', timestamp: new Date(Date.now() - 280000000).toISOString() },
+      { action: 'ACCEPTED', actor: 'Ambo Water & Energy Bureau', timestamp: new Date(Date.now() - 250000000).toISOString(), details: 'SLA committed: 72 hours' },
+      { action: 'ASSIGNED', actor: 'Ambo Water & Energy Bureau', timestamp: new Date(Date.now() - 200000000).toISOString(), details: 'Assigned to Desta Alemayehu' },
+      { action: 'REPAIR_CLAIMED', actor: 'Desta Alemayehu', timestamp: new Date(Date.now() - 86400000).toISOString(), details: 'Valve and coupling replaced' },
+      { action: 'VERIFIED', actor: 'Meron Haile (WaterWitness)', timestamp: new Date(Date.now() - 43200000).toISOString(), details: 'RESTORED: Water flowing at 15.2 L/min. Attested on Solana Devnet.' },
+    ],
+    createdAt: new Date(Date.now() - 300000000).toISOString(),
+    updatedAt: new Date(Date.now() - 43200000).toISOString(),
+  },
+  {
+    id: 'inc-ambo-003',
+    ticketNumber: 'FURMA-2026-003',
+    waterPointId: 'wp-am-03',
+    waterPointCode: 'WP-ETH-AM-004',
+    waterPointName: 'Ambo Market Solar Water Kiosk',
+    reporterId: 'usr-citizen-03',
+    reporterName: 'Tolosa Geda',
+    institutionId: 'usr-institution-01',
+    institutionName: 'Ambo Water & Energy Bureau',
+    assignedTechId: 'usr-tech-01',
+    assignedTechName: 'Desta Alemayehu (Certified Pump Tech)',
+    status: 'DISPUTED',
+    description: 'Solar inverter trips constantly with fault code E-04; submersible pump fails to deliver water to market taps.',
+    breakageCategory: 'ELECTRICAL',
+    evidenceMediaUrls: ['/assets/evidence/broken-handle.jpg'],
+    corroborations: [
+      { userId: 'usr-cit-01', userName: 'Chala Dibaba', createdAt: new Date(Date.now() - 190000000).toISOString() },
+    ],
+    repairEvidence: {
+      workDescription: 'Reset inverter circuit breaker and claimed pump restored.',
+      partsReplaced: ['Inverter 20A DC Breaker'],
+      evidenceMediaUrls: ['/assets/evidence/repaired-cylinder.jpg'],
+      evidenceHashSha256: 'b2c3d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef01',
+      completedAt: new Date(Date.now() - 50000000).toISOString(),
+    },
+    verification: {
+      verifierId: 'usr-verifier-01',
+      verifierName: 'Meron Haile (WaterWitness Independent Audit)',
+      isRestored: false,
+      waterFlowVideoUrl: '',
+      flowRateLitersPerMin: 0,
+      verifierCoordinates: { lat: 8.983, lng: 37.856 },
+      notes: 'REPAIR REJECTED / DISPUTED: Inverter trips immediately under load and pump motor draws zero water (0.0 L/min). Water is NOT flowing. Work order returned for complete pump inspection. Escrow locked.',
+      verifiedAt: new Date(Date.now() - 18000000).toISOString(),
+    },
+    auditLog: [
+      { action: 'REPORTED', actor: 'Tolosa Geda', timestamp: new Date(Date.now() - 200000000).toISOString(), details: 'Market water kiosk dry' },
+      { action: 'CORROBORATED', actor: 'Chala Dibaba', timestamp: new Date(Date.now() - 190000000).toISOString() },
+      { action: 'ACCEPTED', actor: 'Ambo Water & Energy Bureau', timestamp: new Date(Date.now() - 170000000).toISOString() },
+      { action: 'ASSIGNED', actor: 'Ambo Water & Energy Bureau', timestamp: new Date(Date.now() - 120000000).toISOString(), details: 'Assigned to Desta Alemayehu' },
+      { action: 'REPAIR_CLAIMED', actor: 'Desta Alemayehu', timestamp: new Date(Date.now() - 50000000).toISOString(), details: 'Claimed breaker reset' },
+      { action: 'DISPUTED', actor: 'Meron Haile (WaterWitness)', timestamp: new Date(Date.now() - 18000000).toISOString(), details: 'REPAIR REJECTED: Inverter trips under load, 0 L/min flow. Water is NOT flowing. Funds locked.' },
+    ],
+    createdAt: new Date(Date.now() - 200000000).toISOString(),
+    updatedAt: new Date(Date.now() - 18000000).toISOString(),
   },
 ];
 
@@ -243,9 +338,9 @@ export const assignTechnician = async (req: AuthenticatedRequest, res: Response)
     return res.status(404).json({ error: `Incident not found with ID ${id}` });
   }
 
-  if (incident.status !== 'ACCEPTED') {
+  if (incident.status !== 'ACCEPTED' && incident.status !== 'DISPUTED') {
     return res.status(400).json({
-      error: `Invalid State Transition: Technician can only be assigned after incident is ACCEPTED. Current: ${incident.status}`,
+      error: `Invalid State Transition: Technician can only be assigned after incident is ACCEPTED or DISPUTED (for re-work). Current: ${incident.status}`,
     });
   }
 
@@ -254,16 +349,64 @@ export const assignTechnician = async (req: AuthenticatedRequest, res: Response)
     return res.status(400).json({ error: 'technicianId is required' });
   }
 
+  const isReassignment = incident.status === 'DISPUTED';
   incident.assignedTechId = technicianId;
   incident.assignedTechName = technicianName || 'Certified Technician';
   incident.status = 'ASSIGNED';
   incident.auditLog.push({
-    action: 'ASSIGNED',
+    action: isReassignment ? 'REASSIGNED' : 'ASSIGNED',
     actor: incident.institutionName || 'Managing Institution',
     timestamp: new Date().toISOString(),
-    details: `Dispatched work order to technician ${incident.assignedTechName}`,
+    details: isReassignment
+      ? `Re-assigned work order to technician ${incident.assignedTechName} following dispute`
+      : `Dispatched work order to technician ${incident.assignedTechName}`,
   });
   incident.updatedAt = new Date().toISOString();
 
   return res.json({ message: 'Technician successfully assigned', status: incident.status, data: incident });
+};
+
+export const disputeIncident = async (req: AuthenticatedRequest, res: Response) => {
+  const { id } = req.params;
+  const incident = incidentDatabase.find((inc) => inc.id === id || inc.ticketNumber === id);
+  if (!incident) {
+    return res.status(404).json({ error: `Incident not found with ID ${id}` });
+  }
+
+  // Citizen or community can dispute if status is REPAIR_CLAIMED, VERIFIED, ASSIGNED, or already DISPUTED (corroborating failure)
+  if (incident.status !== 'REPAIR_CLAIMED' && incident.status !== 'VERIFIED' && incident.status !== 'ASSIGNED' && incident.status !== 'DISPUTED') {
+    return res.status(400).json({
+      error: `Invalid State Transition: Cannot dispute an incident in status ${incident.status}. Can only dispute active claims or ongoing disputes.`,
+    });
+  }
+
+  const actorName = req.user?.email || 'Community Resident';
+  const notes = req.body.notes || 'Community resident inspection: Water is NOT flowing on-site after claimed repair.';
+
+  incident.status = 'DISPUTED';
+  incident.verification = {
+    verifierId: req.user?.id || 'usr-citizen-dispute',
+    verifierName: actorName,
+    isRestored: false,
+    waterFlowVideoUrl: '',
+    flowRateLitersPerMin: 0,
+    verifierCoordinates: req.body.coordinates || { lat: 8.9806, lng: 37.8532 },
+    notes: `Community Dispute: ${notes}`,
+    verifiedAt: new Date().toISOString(),
+  };
+
+  incident.auditLog.push({
+    action: 'DISPUTED',
+    actor: actorName,
+    timestamp: new Date().toISOString(),
+    details: `Restoration DISPUTED: ${notes}. Escrow release locked; returned for re-work.`,
+  });
+
+  incident.updatedAt = new Date().toISOString();
+
+  return res.json({
+    message: 'Dispute recorded. Repair rejected: water is not flowing. Work order returned for re-work.',
+    status: incident.status,
+    data: incident,
+  });
 };
