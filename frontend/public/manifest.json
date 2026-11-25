@@ -1,0 +1,19 @@
+{
+  "name": "FURMA — Proof of Restoration",
+  "short_name": "FURMA",
+  "description": "Public infrastructure restoration and accountability platform for community water points.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#1a1712",
+  "theme_color": "#2b251c",
+  "categories": ["utilities", "productivity", "government"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

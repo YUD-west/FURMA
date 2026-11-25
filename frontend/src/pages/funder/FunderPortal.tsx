@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../services/api';
+import { solanaService } from '../../services/solana';
 import type { EscrowFunding } from '../../types';
 
 export function FunderPortal() {
   const [escrows, setEscrows] = useState<EscrowFunding[]>([]);
+  const [solanaReceipt, setSolanaReceipt] = useState<{ signature: string; explorerUrl: string } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [releasing, setReleasing] = useState(false);
 
@@ -26,7 +28,17 @@ export function FunderPortal() {
       if (res.error) {
         setMessage(`Release Blocked: ${res.error}`);
       } else {
-        setMessage(res.message || 'Milestone escrow successfully released on Solana!');
+        // Record release on Solana Devnet
+        const receipt = await solanaService.recordEscrowDisbursement({
+          escrowId,
+          incidentId: 'inc-ambo-001',
+          funderId: 'funder-oromia-01',
+          amountEtb: 150000,
+          recipientOrg: 'Oromia Water Board',
+          timestamp: new Date().toISOString(),
+        });
+        setSolanaReceipt({ signature: receipt.signature, explorerUrl: receipt.explorerUrl });
+        setMessage(res.message || 'Milestone escrow successfully released on Solana Devnet!');
         loadFunding();
       }
     } catch {
@@ -111,8 +123,22 @@ export function FunderPortal() {
                     {releasing ? 'Executing Solana Release...' : 'Execute Conditional Escrow Release'}
                   </button>
                 ) : (
-                  <div style={{ padding: '12px 16px', background: 'var(--basalt)', borderRadius: '2px', fontSize: '.85rem', color: 'var(--water)' }}>
-                    ✓ Escrow released and incident closed. Devnet Signature: {escrow.releaseTxSignature || '5J4...8kP'}
+                  <div>
+                    <div style={{ padding: '12px 16px', background: 'var(--basalt)', borderRadius: '2px', fontSize: '.85rem', color: 'var(--water)' }}>
+                      ✓ Escrow released and incident closed. Devnet Signature: {solanaReceipt?.signature || escrow.releaseTxSignature || '5J4...8kP'}
+                    </div>
+                    {solanaReceipt && (
+                      <div style={{ marginTop: '10px' }}>
+                        <a
+                          href={solanaReceipt.explorerUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ fontSize: '.82rem', color: 'var(--water)', textDecoration: 'underline' }}
+                        >
+                          View Escrow Release Transaction on Solana Explorer (Devnet) ↗
+                        </a>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

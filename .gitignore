@@ -35,3 +35,10 @@ Thumbs.db
 # Solana / Anchor
 .anchor/
 programs/**/target/
+
+# Android Gradle build outputs
+frontend/android/.gradle/
+frontend/android/app/build/
+frontend/android/build/
+frontend/android/local.properties
+frontend/android/.idea/

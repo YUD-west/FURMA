@@ -53,7 +53,7 @@ app.get('/health', (req, res) => {
 
 app.use(errorHandler);
 
-if (process.env.NODE_ENV !== 'test') {
+if (process.env.NODE_ENV !== 'test' && !process.argv.some(a => a.includes('test'))) {
   app.listen(config.port, () => {
     logger.info(`FURMA backend service running on port ${config.port}`);
   });
