@@ -72,6 +72,16 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
               Overview
             </a>
             <a
+              href="#map"
+              style={{ color: currentView === 'map' ? 'var(--water)' : undefined, fontWeight: currentView === 'map' ? 600 : undefined }}
+              onClick={(e) => {
+                e.preventDefault();
+                handleNav('map');
+              }}
+            >
+              National Map
+            </a>
+            <a
               href="#citizen"
               style={{ color: currentView === 'citizen' ? 'var(--ivory)' : undefined }}
               onClick={(e) => {

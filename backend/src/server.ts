@@ -11,6 +11,7 @@ import { incidentsRouter } from './modules/incidents/incidents.routes.js';
 import { repairsRouter } from './modules/repairs/repairs.routes.js';
 import { verificationRouter } from './modules/verification/verification.routes.js';
 import { fundingRouter } from './modules/funding/funding.routes.js';
+import { geographyRouter } from './modules/geography/geography.routes.js';
 
 const app = express();
 
@@ -40,6 +41,7 @@ app.use('/api/v1/incidents', incidentsRouter);
 app.use('/api/v1/repairs', repairsRouter);
 app.use('/api/v1/verification', verificationRouter);
 app.use('/api/v1/funding', fundingRouter);
+app.use('/api/v1/geo', geographyRouter);
 
 // Service Health check
 app.get('/health', (req, res) => {

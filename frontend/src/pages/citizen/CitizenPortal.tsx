@@ -80,8 +80,13 @@ export function CitizenPortal() {
         </div>
       )}
 
-      {/* Regional Interactive Water Points Map */}
-      <WaterPointsMap />
+      {/* Ethiopia Geographic Discovery & Location Picker */}
+      <WaterPointsMap
+        onSelectLocation={(loc) => {
+          setCoords({ lat: loc.lat, lng: loc.lng });
+          setGpsStatus(`✓ Selected from Map: ${loc.formattedAddress} (${loc.lat.toFixed(4)}, ${loc.lng.toFixed(4)})`);
+        }}
+      />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '32px', marginTop: '40px' }}>
         <div style={{ background: 'var(--earth)', padding: '28px', borderRadius: '4px', border: '1px solid var(--clay)' }}>
