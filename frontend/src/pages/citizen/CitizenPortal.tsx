@@ -716,8 +716,6 @@ export function CitizenPortal() {
             position: 'fixed',
             inset: 0,
             background: 'var(--modal-overlay)',
-            backdropFilter: 'blur(4px)',
-            WebkitBackdropFilter: 'blur(4px)',
             zIndex: 1100,
             display: 'flex',
             alignItems: 'flex-end',

@@ -53,7 +53,7 @@
   --surface-input: #ffffff;
   --border-default: #d6ccb8;
   --border-subtle: rgba(94, 84, 68, 0.25);
-  --header-bg: rgba(247, 244, 236, 0.95);
+  --header-bg: #f7f4ec;
   --modal-overlay: rgba(28, 24, 19, 0.65);
   --shadow-subtle: 0 4px 14px rgba(28, 24, 19, 0.08);
   --badge-water-bg: rgba(34, 107, 93, 0.14);
@@ -267,6 +267,12 @@ header.sc, header.op {
 }
 [data-theme="light"] .hero {
   background: radial-gradient(120% 90% at 70% 20%, #dfd5c0, var(--basalt) 70%);
+}
+[data-theme="light"] .hero video {
+  display: none;
+}
+[data-theme="light"] .hero::after {
+  background: none;
 }
 .hero video {
   position: absolute;
@@ -983,20 +989,93 @@ footer {
   text-align: right;
 }
 
-[dir="rtl"] .nv,
-[dir="rtl"] nav#nl {
-  flex-direction: row-reverse;
+/* Header & mobile drawer directionality: preserve natural flex direction */
+[dir="rtl"] .nv {
+  direction: rtl;
 }
 
+@media (max-width: 860px) {
+  [dir="rtl"] #nl,
+  [dir="rtl"] nav#nl {
+    flex-direction: column !important;
+  }
+}
+
+[dir="rtl"] #nl a {
+  text-align: right;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+/* RTL Mobile Problem Steps & Timeline: properly flip line and node to right side */
+@media (max-width: 860px) {
+  [dir="rtl"] .gap div {
+    padding: 0 40px 24px 0;
+    border-left: none;
+    border-right: 2px dashed rgba(166, 157, 137, 0.5);
+    margin-left: 0;
+    margin-right: 9px;
+  }
+  [dir="rtl"] .gap div::before {
+    left: auto;
+    right: -11px;
+  }
+  [dir="rtl"] .gap div:first-child {
+    border-left: none;
+    border-right: 2px solid var(--ochre);
+  }
+}
+
+/* RTL Note borders */
+[dir="rtl"] .gapnote {
+  border-left: none;
+  border-right: 2px solid var(--ochre);
+  padding-left: 0;
+  padding-right: 20px;
+}
+
+/* RTL Switches and CTA */
+[dir="rtl"] .sw {
+  text-align: right;
+  flex-direction: row;
+}
+[dir="rtl"] .cta {
+  text-align: right;
+}
+[dir="rtl"] .bars output {
+  text-align: left;
+}
+
+/* RTL Form Controls */
+[dir="rtl"] input[type="text"],
+[dir="rtl"] textarea,
+[dir="rtl"] select {
+  direction: rtl;
+  text-align: right;
+}
+
+/* Numbers, Phone Numbers, Hashes, Code, and Keys stay LTR */
 [dir="rtl"] .ltr-val,
 [dir="rtl"] code,
 [dir="rtl"] pre,
 [dir="rtl"] input[type="number"],
+[dir="rtl"] input[type="tel"],
 [dir="rtl"] input[type="email"],
 [dir="rtl"] .code-font {
   direction: ltr;
-  display: inline-block;
   text-align: left;
+  unicode-bidi: embed;
+}
+
+/* =========================================================================
+   LIGHT MODE SHARP BACKGROUNDS: REMOVE UNINTENDED BLUR EFFECTS
+   ========================================================================= */
+
+[data-theme="light"] .mobile-bottom-bar,
+[data-theme="light"] #nl,
+[data-theme="light"] .mobile-drawer-backdrop {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 /* =========================================================================

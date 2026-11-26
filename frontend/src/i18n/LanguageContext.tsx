@@ -48,9 +48,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Ignore localStorage errors
     }
-    // Update HTML root attributes for complete RTL / LTR layout and language tag
+    // Update HTML root and body attributes for complete RTL / LTR layout and language tag
     document.documentElement.setAttribute('dir', dir);
     document.documentElement.setAttribute('lang', language);
+    if (document.body) {
+      document.body.setAttribute('dir', dir);
+    }
     const currentT = translationsMap[language] || en;
     document.title = `${currentT.common.appName} — ${currentT.common.tagline}`;
   }, [language, dir]);
