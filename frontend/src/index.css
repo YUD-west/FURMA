@@ -39,30 +39,30 @@
 
 [data-theme="light"] {
   color-scheme: light;
-  --basalt: #f7f4ec;        /* Warm parchment canvas ground */
-  --earth: #eae3d2;         /* Warm earth surface / card background */
-  --clay: #d6ccb8;          /* Natural clay border / input border */
+  --basalt: #f6f5f3;        /* Soft warm off-white / light neutral grey canvas ground */
+  --earth: #ffffff;         /* Clean, slightly distinguished surface / card ground */
+  --clay: #e2ded5;          /* Subtle natural stone border / input border */
   --ivory: #1c1813;         /* Deep rich dark basalt ink for headers & text */
-  --stone: #5e5444;         /* Rich stone text (AAA contrast on light) */
+  --stone: #635b4f;         /* Refined stone text (AAA contrast on light) */
   --olive: #515c32;         /* Deep olive */
   --water: #226b5d;         /* Deep mineral emerald water (>4.5:1 contrast) */
   --ochre: #915a13;         /* Deep golden earth ochre (>4.5:1 contrast) */
-  --surface-ground: #f7f4ec;
-  --surface-card: #eae3d2;
-  --surface-elevated: #dfd5c0;
+  --surface-ground: #f6f5f3;
+  --surface-card: #ffffff;
+  --surface-elevated: #eeece6;
   --surface-input: #ffffff;
-  --border-default: #d6ccb8;
-  --border-subtle: rgba(94, 84, 68, 0.25);
-  --header-bg: #f7f4ec;
+  --border-default: #e2ded5;
+  --border-subtle: rgba(94, 84, 68, 0.16);
+  --header-bg: #f6f5f3;
   --modal-overlay: rgba(28, 24, 19, 0.65);
-  --shadow-subtle: 0 4px 14px rgba(28, 24, 19, 0.08);
-  --badge-water-bg: rgba(34, 107, 93, 0.14);
-  --badge-ochre-bg: rgba(145, 90, 19, 0.14);
-  --map-bg: #e6dfce;
-  --hero-overlay-top: rgba(247, 244, 236, 0.88);
-  --hero-overlay-right: rgba(247, 244, 236, 0.94);
+  --shadow-subtle: 0 2px 8px rgba(28, 24, 19, 0.05), 0 1px 2px rgba(28, 24, 19, 0.03);
+  --badge-water-bg: rgba(34, 107, 93, 0.12);
+  --badge-ochre-bg: rgba(145, 90, 19, 0.12);
+  --map-bg: #eae7df;
+  --hero-overlay-top: rgba(246, 245, 243, 0.9);
+  --hero-overlay-right: rgba(246, 245, 243, 0.96);
   --text-highlight: #2c251c;
-  --btn-hover-bg: rgba(94, 84, 68, 0.1);
+  --btn-hover-bg: rgba(94, 84, 68, 0.08);
 }
 
 html {
@@ -266,7 +266,7 @@ header.sc, header.op {
   background: radial-gradient(120% 90% at 70% 20%, #4a4130, var(--basalt) 70%);
 }
 [data-theme="light"] .hero {
-  background: radial-gradient(120% 90% at 70% 20%, #dfd5c0, var(--basalt) 70%);
+  background: radial-gradient(120% 90% at 70% 20%, #eae7e0, var(--basalt) 70%);
 }
 [data-theme="light"] .hero video {
   display: none;
@@ -573,10 +573,14 @@ header.sc, header.op {
   background-position: 20px 0;
   box-shadow: none;
 }
+.portal-card {
+  box-shadow: var(--shadow-subtle);
+}
 .es {
-  background: var(--basalt);
+  background: var(--surface-card);
   padding: 36px;
   border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-subtle);
 }
 .es .bar {
   height: 8px;

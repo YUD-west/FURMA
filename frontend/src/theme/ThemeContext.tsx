@@ -70,7 +70,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
     metaThemeColor.setAttribute(
       'content',
-      resolvedTheme === 'dark' ? '#1a1712' : '#f7f4ec'
+      resolvedTheme === 'dark' ? '#1a1712' : '#f6f5f3'
     );
   }, [resolvedTheme]);
 
