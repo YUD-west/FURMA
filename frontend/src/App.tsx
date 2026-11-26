@@ -16,8 +16,8 @@ export default function App() {
     switch (currentView) {
       case 'map':
         return (
-          <div className="wrap" style={{ paddingTop: '100px', paddingBottom: '60px' }}>
-            <EthiopiaInteractiveMap height="700px" />
+          <div className="wrap">
+            <EthiopiaInteractiveMap height="clamp(380px, 60vh, 700px)" />
           </div>
         );
       case 'citizen':

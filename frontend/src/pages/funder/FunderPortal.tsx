@@ -51,7 +51,7 @@ export function FunderPortal() {
   };
 
   return (
-    <div className="wrap" style={{ paddingTop: '100px' }}>
+    <div className="wrap">
       <h2>{t.funder.title}</h2>
       <p className="muted" style={{ marginTop: '12px' }}>
         {t.funder.subtitle}
@@ -78,7 +78,7 @@ export function FunderPortal() {
           const isReleased = escrow.status === 'RELEASED';
 
           return (
-            <div key={escrow.id} style={{ background: 'var(--earth)', padding: '32px', borderRadius: '4px', border: '1px solid var(--clay)' }}>
+            <div key={escrow.id} className="portal-card" style={{ background: 'var(--earth)', padding: 'clamp(14px, 4vw, 28px)', borderRadius: '4px', border: '1px solid var(--clay)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
                 <div>
                   <span style={{ fontSize: '.85rem', color: isReleased ? 'var(--water)' : 'var(--ochre)' }}>
@@ -120,6 +120,7 @@ export function FunderPortal() {
                 {!isReleased ? (
                   <button
                     className="btn p"
+                    style={{ width: '100%', minHeight: '48px' }}
                     disabled={releasing}
                     onClick={() => handleRelease(escrow.id)}
                   >
@@ -128,7 +129,7 @@ export function FunderPortal() {
                 ) : (
                   <div>
                     <div style={{ padding: '12px 16px', background: 'var(--basalt)', borderRadius: '2px', fontSize: '.85rem', color: 'var(--water)' }}>
-                      ✓ {t.funder.solanaReleaseSuccess} Devnet Sig: <span className="ltr-val">{solanaReceipt?.signature || escrow.releaseTxSignature || '5J4...8kP'}</span>
+                      ✓ {t.funder.solanaReleaseSuccess} Devnet Sig: <span className="ltr-val" style={{ wordBreak: 'break-all', overflowWrap: 'anywhere' }}>{solanaReceipt?.signature || escrow.releaseTxSignature || '5J4...8kP'}</span>
                     </div>
                     {solanaReceipt && (
                       <div style={{ marginTop: '10px' }}>

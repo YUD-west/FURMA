@@ -31,7 +31,7 @@ export function PublicTimeline() {
   }, []);
 
   return (
-    <div style={{ background: 'var(--earth)', border: '1px solid var(--clay)', borderRadius: '4px', padding: '28px', marginTop: '32px' }}>
+    <div className="portal-card" style={{ background: 'var(--earth)', border: '1px solid var(--clay)', borderRadius: '4px', padding: 'clamp(14px, 4vw, 24px)', marginTop: '28px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
         <div>
           <h3 style={{ margin: 0, fontSize: '1.35rem' }}>{t.timeline.title}</h3>
@@ -53,7 +53,7 @@ export function PublicTimeline() {
           <div
             key={incident.id}
             style={{
-              padding: '20px',
+              padding: 'clamp(14px, 3.5vw, 20px)',
               background: 'var(--basalt)',
               border: '1px solid var(--clay)',
               borderRadius: '2px',
@@ -116,7 +116,7 @@ export function PublicTimeline() {
             {/* Cryptographic hash proof */}
             {incident.repairEvidence?.evidenceHashSha256 && (
               <div style={{ marginTop: '12px', padding: '8px 12px', background: 'var(--earth)', borderRadius: '2px', fontSize: '.78rem', color: 'var(--stone)' }}>
-                {t.timeline.evidenceSha256Digest}: <span className="ltr-val" style={{ fontFamily: 'monospace' }}>{incident.repairEvidence.evidenceHashSha256}</span>
+                {t.timeline.evidenceSha256Digest}: <span className="ltr-val" style={{ fontFamily: 'monospace', wordBreak: 'break-all', overflowWrap: 'anywhere' }}>{incident.repairEvidence.evidenceHashSha256}</span>
               </div>
             )}
           </div>

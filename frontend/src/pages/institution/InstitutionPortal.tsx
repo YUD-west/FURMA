@@ -55,7 +55,7 @@ export function InstitutionPortal() {
   };
 
   return (
-    <div className="wrap" style={{ paddingTop: '100px' }}>
+    <div className="wrap">
       <h2>{t.institution.title}</h2>
       <p className="muted" style={{ marginTop: '12px' }}>
         {t.institution.subtitle}
@@ -83,7 +83,7 @@ export function InstitutionPortal() {
           const isAssigned = inc.status === 'ASSIGNED' || inc.status === 'REPAIR_CLAIMED' || inc.status === 'VERIFIED';
 
           return (
-            <div key={inc.id} style={{ background: 'var(--earth)', padding: '28px', borderRadius: '4px', border: '1px solid var(--clay)' }}>
+            <div key={inc.id} className="portal-card" style={{ background: 'var(--earth)', padding: 'clamp(14px, 4vw, 24px)', borderRadius: '4px', border: '1px solid var(--clay)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
                 <div>
                   <span style={{ fontSize: '.8rem', color: 'var(--ochre)', textTransform: 'uppercase', letterSpacing: '.05em' }}>
@@ -124,21 +124,21 @@ export function InstitutionPortal() {
                   <p className="muted" style={{ fontSize: '.88rem', margin: '4px 0 14px' }}>
                     {t.institution.dispatchTechnicianSubtitle}
                   </p>
-                  <div style={{ display: 'flex', gap: '14px', alignItems: 'center', flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: '12px', alignItems: 'stretch', flexWrap: 'wrap' }}>
                     <select
                       value={selectedTech}
                       onChange={(e) => {
                         setSelectedTech(e.target.value);
                         setTechName(e.target.options[e.target.selectedIndex].text);
                       }}
-                      style={{ padding: '10px 16px', background: 'var(--basalt)', border: '1px solid var(--clay)', color: 'var(--ivory)', borderRadius: '2px' }}
+                      style={{ flex: '1 1 220px', width: '100%', minHeight: '46px', padding: '10px 14px', background: 'var(--basalt)', border: '1px solid var(--clay)', color: 'var(--ivory)', borderRadius: '2px', boxSizing: 'border-box' }}
                     >
                       <option value="usr-tech-01">{t.institution.techOption1}</option>
                       <option value="usr-tech-02">{t.institution.techOption2}</option>
                     </select>
                     <button
                       className="btn"
-                      style={{ borderColor: 'var(--water)', color: 'var(--water)' }}
+                      style={{ flex: '1 1 140px', minHeight: '46px', borderColor: 'var(--water)', color: 'var(--water)' }}
                       onClick={() => handleAssign(inc.id)}
                     >
                       {t.institution.dispatchButton}

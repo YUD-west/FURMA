@@ -451,11 +451,11 @@ export function EthiopiaInteractiveMap({
   };
 
   return (
-    <div style={{ background: 'var(--earth)', border: '1px solid var(--clay)', borderRadius: '4px', padding: '20px', marginTop: '24px' }}>
+    <div style={{ background: 'var(--earth)', border: '1px solid var(--clay)', borderRadius: '4px', padding: 'clamp(14px, 3.5vw, 22px)', marginTop: '24px' }}>
       {/* Top Header: Title & Dataset Coverage Button */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
         <div>
-          <h3 style={{ fontSize: '1.35rem', margin: 0, color: 'var(--ivory)' }}>
+          <h3 style={{ fontSize: 'clamp(1.15rem, 4vw, 1.35rem)', margin: 0, color: 'var(--ivory)' }}>
             {t.map.title}
           </h3>
           <p className="muted" style={{ fontSize: '.86rem', margin: '4px 0 0' }}>
@@ -467,7 +467,7 @@ export function EthiopiaInteractiveMap({
           <button
             type="button"
             className="btn"
-            style={{ fontSize: '.8rem', padding: '6px 12px', borderColor: 'var(--clay)', color: 'var(--water)' }}
+            style={{ fontSize: '.8rem', minHeight: '40px', padding: '6px 14px', borderColor: 'var(--clay)', color: 'var(--water)' }}
             onClick={() => setShowCoverageModal(true)}
           >
             📋 {t.map.coverageAssessmentButton}
@@ -478,7 +478,7 @@ export function EthiopiaInteractiveMap({
       {/* Unified Search Experience & Coordinate Bar */}
       <div style={{ position: 'relative', marginBottom: '16px', zIndex: 1001 }}>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-          <div style={{ flex: 1, minWidth: '260px', position: 'relative' }}>
+          <div style={{ flex: '1 1 220px', minWidth: '200px', position: 'relative' }}>
             <input
               type="text"
               placeholder={t.map.searchPlaceholder}
@@ -487,16 +487,18 @@ export function EthiopiaInteractiveMap({
               onFocus={() => searchResults.length > 0 && setShowSuggestions(true)}
               style={{
                 width: '100%',
+                minHeight: '46px',
                 padding: '11px 16px',
                 background: 'var(--basalt)',
                 border: '1px solid var(--clay)',
                 color: 'var(--ivory)',
                 borderRadius: '2px',
-                fontSize: '.9rem',
+                fontSize: '16px',
+                boxSizing: 'border-box',
               }}
             />
             {isSearching && (
-              <span style={{ position: 'absolute', [isRtl ? 'left' : 'right']: '14px', top: '12px', fontSize: '.8rem', color: 'var(--stone)' }}>
+              <span style={{ position: 'absolute', [isRtl ? 'left' : 'right']: '14px', top: '14px', fontSize: '.8rem', color: 'var(--stone)' }}>
                 {t.map.searching}
               </span>
             )}
@@ -524,7 +526,7 @@ export function EthiopiaInteractiveMap({
                     key={item.id}
                     onClick={() => handleSelectSearchResult(item)}
                     style={{
-                      padding: '10px 14px',
+                      padding: '12px 14px',
                       borderBottom: '1px solid rgba(255,255,255,0.06)',
                       cursor: 'pointer',
                       display: 'flex',
@@ -563,7 +565,14 @@ export function EthiopiaInteractiveMap({
           <button
             type="button"
             className="btn"
-            style={{ padding: '10px 16px', fontSize: '.85rem', borderColor: isPickerMode ? 'var(--water)' : 'var(--clay)', color: isPickerMode ? 'var(--water)' : 'var(--ivory)' }}
+            style={{
+              flex: '1 1 130px',
+              minHeight: '46px',
+              padding: '10px 14px',
+              fontSize: '.85rem',
+              borderColor: isPickerMode ? 'var(--water)' : 'var(--clay)',
+              color: isPickerMode ? 'var(--water)' : 'var(--ivory)',
+            }}
             onClick={() => setIsPickerMode(!isPickerMode)}
           >
             {isPickerMode ? t.map.pickerModeOn : t.map.pickerModeOff}
@@ -572,7 +581,12 @@ export function EthiopiaInteractiveMap({
           <button
             type="button"
             className="btn"
-            style={{ padding: '10px 14px', fontSize: '.85rem' }}
+            style={{
+              flex: '1 1 130px',
+              minHeight: '46px',
+              padding: '10px 14px',
+              fontSize: '.85rem',
+            }}
             onClick={handleUseCurrentGps}
           >
             🎯 {t.map.autoGps}
@@ -587,7 +601,7 @@ export function EthiopiaInteractiveMap({
           gap: '12px',
           alignItems: 'center',
           flexWrap: 'wrap',
-          padding: '8px 14px',
+          padding: '10px 14px',
           background: 'var(--basalt)',
           border: '1px solid var(--clay)',
           borderRadius: '2px',
@@ -596,41 +610,45 @@ export function EthiopiaInteractiveMap({
         }}
       >
         <span style={{ color: 'var(--stone)', fontWeight: 600 }}>{t.map.layersTitle}:</span>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--ivory)', cursor: 'pointer' }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--ivory)', cursor: 'pointer', minHeight: '36px' }}>
           <input
             type="checkbox"
             checked={showWaterPoints}
             onChange={(e) => setShowWaterPoints(e.target.checked)}
+            style={{ width: '18px', height: '18px' }}
           />
           💧 {t.map.layerWaterPoints}
         </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--ivory)', cursor: 'pointer' }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--ivory)', cursor: 'pointer', minHeight: '36px' }}>
           <input
             type="checkbox"
             checked={showAdminBoundaries}
             onChange={(e) => setShowAdminBoundaries(e.target.checked)}
+            style={{ width: '18px', height: '18px' }}
           />
           🗺️ {t.map.layerBoundaries}
         </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--ivory)', cursor: 'pointer' }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--ivory)', cursor: 'pointer', minHeight: '36px' }}>
           <input
             type="checkbox"
             checked={showHydrology}
             onChange={(e) => setShowHydrology(e.target.checked)}
+            style={{ width: '18px', height: '18px' }}
           />
           🌊 {t.map.layerHydrology}
         </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--ivory)', cursor: 'pointer' }}>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--ivory)', cursor: 'pointer', minHeight: '36px' }}>
           <input
             type="checkbox"
             checked={showFacilities}
             onChange={(e) => setShowFacilities(e.target.checked)}
+            style={{ width: '18px', height: '18px' }}
           />
           🏥 {t.map.layerFacilities}
         </label>
 
         {/* Proximity Filter */}
-        <div style={{ display: 'flex', gap: '6px', alignItems: 'center', [isRtl ? 'marginRight' : 'marginLeft']: '8px' }}>
+        <div style={{ display: 'flex', gap: '6px', alignItems: 'center', [isRtl ? 'marginRight' : 'marginLeft']: '8px', flexWrap: 'wrap' }}>
           <span style={{ color: 'var(--stone)' }}>{t.map.proximity}:</span>
           {[null, 5, 15, 50].map((dist) => (
             <button
@@ -638,7 +656,8 @@ export function EthiopiaInteractiveMap({
               type="button"
               className="btn"
               style={{
-                padding: '2px 8px',
+                minHeight: '34px',
+                padding: '4px 10px',
                 fontSize: '.75rem',
                 background: proximityRadiusKm === dist ? 'var(--water)' : 'transparent',
                 color: proximityRadiusKm === dist ? 'var(--basalt)' : 'var(--ivory)',
@@ -651,11 +670,11 @@ export function EthiopiaInteractiveMap({
           ))}
         </div>
 
-        <div style={{ [isRtl ? 'marginRight' : 'marginLeft']: 'auto', display: 'flex', gap: '8px', alignItems: 'center' }}>
+        <div style={{ [isRtl ? 'marginRight' : 'marginLeft']: 'auto', display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
           <button
             type="button"
             className="btn"
-            style={{ padding: '2px 8px', fontSize: '.75rem', borderColor: 'var(--clay)' }}
+            style={{ minHeight: '34px', padding: '4px 10px', fontSize: '.75rem', borderColor: 'var(--clay)' }}
             onClick={() => mapInstanceRef.current?.flyTo(DEFAULT_ETHIOPIA_CENTER, 6)}
           >
             🇪🇹 {t.map.nationalView}
@@ -664,7 +683,7 @@ export function EthiopiaInteractiveMap({
           <button
             type="button"
             className="btn"
-            style={{ padding: '2px 8px', fontSize: '.75rem', background: tileMode === 'DARK' ? 'var(--ivory)' : 'transparent', color: tileMode === 'DARK' ? 'var(--basalt)' : 'var(--ivory)' }}
+            style={{ minHeight: '34px', padding: '4px 10px', fontSize: '.75rem', background: tileMode === 'DARK' ? 'var(--ivory)' : 'transparent', color: tileMode === 'DARK' ? 'var(--basalt)' : 'var(--ivory)' }}
             onClick={() => setTileMode('DARK')}
           >
             {t.map.tileDark}
@@ -672,7 +691,7 @@ export function EthiopiaInteractiveMap({
           <button
             type="button"
             className="btn"
-            style={{ padding: '2px 8px', fontSize: '.75rem', background: tileMode === 'STREET' ? 'var(--ivory)' : 'transparent', color: tileMode === 'STREET' ? 'var(--basalt)' : 'var(--ivory)' }}
+            style={{ minHeight: '34px', padding: '4px 10px', fontSize: '.75rem', background: tileMode === 'STREET' ? 'var(--ivory)' : 'transparent', color: tileMode === 'STREET' ? 'var(--basalt)' : 'var(--ivory)' }}
             onClick={() => setTileMode('STREET')}
           >
             {t.map.tileStreet}
@@ -686,6 +705,7 @@ export function EthiopiaInteractiveMap({
         style={{
           width: '100%',
           height,
+          minHeight: '340px',
           borderRadius: '2px',
           border: '1px solid var(--clay)',
           background: 'var(--map-bg)',
@@ -698,7 +718,7 @@ export function EthiopiaInteractiveMap({
         <div
           style={{
             marginTop: '16px',
-            padding: '16px 20px',
+            padding: 'clamp(14px, 3.5vw, 20px)',
             background: 'var(--basalt)',
             border: '1px solid var(--clay)',
             borderLeft: isRtl ? '1px solid var(--clay)' : '4px solid var(--water)',
@@ -733,7 +753,7 @@ export function EthiopiaInteractiveMap({
               )}
             </div>
 
-            <div style={{ textAlign: isRtl ? 'left' : 'right' }}>
+            <div style={{ textAlign: isRtl ? 'left' : 'right', minWidth: '160px' }}>
               <div className="ltr-val" style={{ fontSize: '.85rem', fontFamily: 'monospace', color: 'var(--ivory)' }}>
                 {pickedLocation.coordinates.lat.toFixed(5)}° N, {pickedLocation.coordinates.lng.toFixed(5)}° E
               </div>
@@ -755,7 +775,7 @@ export function EthiopiaInteractiveMap({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '20px',
+            padding: 'clamp(12px, 3vw, 20px)',
             zIndex: 9999,
           }}
           onClick={() => setShowCoverageModal(false)}
@@ -767,7 +787,7 @@ export function EthiopiaInteractiveMap({
               borderRadius: '4px',
               maxWidth: '680px',
               width: '100%',
-              padding: '28px',
+              padding: 'clamp(16px, 4vw, 28px)',
               maxHeight: '90vh',
               overflowY: 'auto',
               color: 'var(--ivory)',

@@ -23,6 +23,9 @@ export function CitizenPortal() {
   const [capturedPhotoName, setCapturedPhotoName] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [disputeModalId, setDisputeModalId] = useState<string | null>(null);
+  const [disputeInputReason, setDisputeInputReason] = useState('');
+  const [disputeSubmitting, setDisputeSubmitting] = useState(false);
 
   const loadIncidents = () => {
     api.getIncidents().then((data) => setIncidents(data));
@@ -88,19 +91,24 @@ export function CitizenPortal() {
     }
   };
 
-  const handleDispute = async (incidentId: string) => {
-    const userReason = window.prompt(
-      t.citizen.disputePromptMessage,
-      t.citizen.repairRejectedTitle
-    );
-    if (!userReason) return;
+  const handleOpenDispute = (incidentId: string) => {
+    setDisputeModalId(incidentId);
+    setDisputeInputReason('');
+  };
 
+  const handleConfirmDisputeModal = async () => {
+    if (!disputeModalId) return;
+    setDisputeSubmitting(true);
+    const userReason = disputeInputReason.trim() || t.citizen.repairRejectedTitle;
     try {
-      const res = await api.disputeIncident(incidentId, userReason, coords || undefined);
+      const res = await api.disputeIncident(disputeModalId, userReason, coords || undefined);
       setMessage(res.message || t.citizen.disputeLoggedMessage);
       loadIncidents();
+      setDisputeModalId(null);
     } catch {
       setMessage(t.common.error);
+    } finally {
+      setDisputeSubmitting(false);
     }
   };
 
@@ -121,7 +129,7 @@ export function CitizenPortal() {
       : incidents;
 
   return (
-    <div className="wrap" style={{ paddingTop: '100px' }}>
+    <div className="wrap">
       <h2>{t.citizen.title}</h2>
       <p className="muted" style={{ marginTop: '12px' }}>
         {t.citizen.subtitle}
@@ -146,7 +154,7 @@ export function CitizenPortal() {
       {/* =========================================================================
           LIVE COMPLAINTS & RESTORATION TRACKER (The Citizen Answer Loop)
           ========================================================================= */}
-      <div style={{ marginTop: '36px', background: 'var(--earth)', padding: '28px', borderRadius: '4px', border: '1px solid var(--clay)' }}>
+      <div className="portal-card" style={{ marginTop: '28px', background: 'var(--earth)', padding: 'clamp(14px, 4vw, 28px)', borderRadius: '4px', border: '1px solid var(--clay)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '20px' }}>
           <div>
             <h3 style={{ margin: 0, fontSize: '1.35rem' }}>{t.citizen.trackerTitle}</h3>
@@ -155,7 +163,7 @@ export function CitizenPortal() {
             </p>
           </div>
           {/* Quick filter tabs */}
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', width: '100%' }}>
             <button
               className="btn"
               style={{
@@ -305,9 +313,9 @@ export function CitizenPortal() {
                   <div
                     style={{
                       display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                      gap: '12px',
-                      padding: '14px',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))',
+                      gap: '10px',
+                      padding: 'clamp(10px, 3vw, 14px)',
                       background: 'var(--earth)',
                       borderRadius: '2px',
                       border: '1px solid var(--clay)',
@@ -467,8 +475,9 @@ export function CitizenPortal() {
                             color: 'var(--ochre)',
                             fontSize: '.82rem',
                             padding: '8px 16px',
+                            minHeight: '44px',
                           }}
-                          onClick={() => handleDispute(inc.id)}
+                          onClick={() => handleOpenDispute(inc.id)}
                         >
                           {t.citizen.flagDisputeButton}
                         </button>
@@ -503,15 +512,15 @@ export function CitizenPortal() {
         }}
       />
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '32px', marginTop: '40px' }}>
-        <div style={{ background: 'var(--earth)', padding: '28px', borderRadius: '4px', border: '1px solid var(--clay)' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'clamp(18px, 4vw, 32px)', marginTop: '28px' }}>
+        <div className="portal-card" style={{ background: 'var(--earth)', padding: 'clamp(16px, 4vw, 28px)', borderRadius: '4px', border: '1px solid var(--clay)' }}>
           <h3>{t.citizen.reportFormTitle}</h3>
           <p className="muted" style={{ margin: '14px 0 20px', fontSize: '.9rem' }}>
             {t.citizen.reportFormSubtitle}
           </p>
           <form onSubmit={handleReport}>
             {/* Citizen Identity & Verification Fields */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '14px', marginBottom: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '12px', marginBottom: '16px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>
                   {t.citizen.fullNameLabel} <span style={{ fontSize: '.75rem', color: 'var(--ochre)' }}>({t.citizen.optionalBadge})</span>
@@ -556,7 +565,7 @@ export function CitizenPortal() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '14px', marginBottom: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '12px', marginBottom: '16px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>
                   {t.citizen.kebeleLabel}
@@ -673,7 +682,7 @@ export function CitizenPortal() {
           </form>
         </div>
 
-        <div style={{ background: 'var(--earth)', padding: '28px', borderRadius: '4px', border: '1px solid var(--clay)' }}>
+        <div className="portal-card" style={{ background: 'var(--earth)', padding: 'clamp(16px, 4vw, 28px)', borderRadius: '4px', border: '1px solid var(--clay)' }}>
           <h3>{t.citizen.corroborateTitle}</h3>
           <p className="muted" style={{ margin: '14px 0 20px', fontSize: '.9rem' }}>
             {t.citizen.corroborateSubtitle}
@@ -699,6 +708,97 @@ export function CitizenPortal() {
 
       {/* Public Accountability Timeline */}
       <PublicTimeline />
+
+      {/* Mobile-Friendly In-App Citizen Dispute Bottom Sheet / Modal */}
+      {disputeModalId && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'var(--modal-overlay)',
+            backdropFilter: 'blur(4px)',
+            WebkitBackdropFilter: 'blur(4px)',
+            zIndex: 1100,
+            display: 'flex',
+            alignItems: 'flex-end',
+            justifyContent: 'center',
+            padding: 'env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) 0',
+          }}
+          onClick={() => setDisputeModalId(null)}
+        >
+          <div
+            style={{
+              background: 'var(--earth)',
+              borderTop: '2px solid var(--ochre)',
+              borderRadius: '8px 8px 0 0',
+              padding: 'clamp(18px, 5vw, 28px)',
+              width: '100%',
+              maxWidth: '560px',
+              boxShadow: '0 -8px 30px rgba(0, 0, 0, 0.6)',
+              maxHeight: '90vh',
+              overflowY: 'auto',
+              boxSizing: 'border-box',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--ochre)' }}>
+                {t.citizen.flagDisputeButton}
+              </h3>
+              <button
+                type="button"
+                className="btn"
+                style={{ padding: '4px 10px', fontSize: '.8rem', borderColor: 'var(--clay)', minHeight: '36px' }}
+                onClick={() => setDisputeModalId(null)}
+              >
+                ✕ {t.common.close}
+              </button>
+            </div>
+
+            <p style={{ fontSize: '.9rem', color: 'var(--ivory)', marginBottom: '12px' }}>
+              {t.citizen.disputePromptMessage}
+            </p>
+
+            <textarea
+              rows={3}
+              value={disputeInputReason}
+              onChange={(e) => setDisputeInputReason(e.target.value)}
+              placeholder={t.citizen.repairRejectedTitle}
+              style={{
+                width: '100%',
+                padding: '12px 14px',
+                background: 'var(--basalt)',
+                border: '1px solid var(--clay)',
+                color: 'var(--ivory)',
+                borderRadius: '2px',
+                marginBottom: '18px',
+                fontSize: '16px',
+                boxSizing: 'border-box',
+              }}
+            />
+
+            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                className="btn"
+                style={{ flex: 1, minHeight: '44px' }}
+                onClick={() => setDisputeModalId(null)}
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="button"
+                className="btn p"
+                disabled={disputeSubmitting}
+                style={{ flex: 1, background: 'var(--ochre)', borderColor: 'var(--ochre)', color: 'var(--basalt)', minHeight: '44px' }}
+                onClick={handleConfirmDisputeModal}
+              >
+                {disputeSubmitting ? t.common.submitting : t.common.confirm}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -16,7 +16,7 @@ export function WaterPointsMap({ waterPoints, onSelectLocation }: WaterPointsMap
     <EthiopiaInteractiveMap
       initialWaterPoints={waterPoints}
       onSelectLocation={onSelectLocation}
-      height="580px"
+      height="clamp(360px, 55vh, 580px)"
     />
   );
 }

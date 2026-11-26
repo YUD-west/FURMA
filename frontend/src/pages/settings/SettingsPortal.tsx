@@ -60,7 +60,7 @@ export function SettingsPortal({ onNavigate }: SettingsPortalProps) {
   ];
 
   return (
-    <div className="wrap" style={{ paddingTop: '100px', paddingBottom: '70px' }}>
+    <div className="wrap">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h2>{t.settings.title}</h2>
@@ -110,19 +110,20 @@ export function SettingsPortal({ onNavigate }: SettingsPortalProps) {
           </p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px' }}>
           {THEME_OPTIONS.map((opt) => {
             const isSelected = theme === opt.mode;
 
             return (
               <div
                 key={opt.mode}
+                className="portal-card"
                 onClick={() => handleSelectTheme(opt.mode)}
                 style={{
                   background: 'var(--earth)',
                   border: `2px solid ${isSelected ? 'var(--water)' : 'var(--clay)'}`,
                   borderRadius: '4px',
-                  padding: '24px',
+                  padding: 'clamp(16px, 4vw, 24px)',
                   cursor: 'pointer',
                   position: 'relative',
                   transition: 'all 0.25s ease',
@@ -224,7 +225,7 @@ export function SettingsPortal({ onNavigate }: SettingsPortalProps) {
           </p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '14px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))', gap: '12px' }}>
           {supportedLanguages.map((l) => {
             const isCurrent = language === l.code;
 

@@ -45,7 +45,7 @@ export function TechnicianPortal() {
   const assignedIncidents = incidents.filter((i) => i.status === 'ASSIGNED' || i.status === 'REPAIR_CLAIMED');
 
   return (
-    <div className="wrap" style={{ paddingTop: '100px' }}>
+    <div className="wrap">
       <h2>{t.technician.title}</h2>
       <p className="muted" style={{ marginTop: '12px' }}>
         {t.technician.subtitle}
@@ -77,7 +77,7 @@ export function TechnicianPortal() {
             const isClaimed = inc.status === 'REPAIR_CLAIMED';
 
             return (
-              <div key={inc.id} style={{ background: 'var(--earth)', padding: '32px', borderRadius: '4px', border: '1px solid var(--clay)' }}>
+              <div key={inc.id} className="portal-card" style={{ background: 'var(--earth)', padding: 'clamp(14px, 4vw, 28px)', borderRadius: '4px', border: '1px solid var(--clay)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
                   <div>
                     <span style={{ fontSize: '.85rem', color: isClaimed ? 'var(--ochre)' : 'var(--water)' }}>
@@ -134,7 +134,7 @@ export function TechnicianPortal() {
                       </div>
                     </div>
 
-                    <button type="submit" className="btn p" disabled={submitting}>
+                    <button type="submit" className="btn p" style={{ width: '100%', minHeight: '48px' }} disabled={submitting}>
                       {submitting ? t.common.submitting : t.technician.submitClaimButton}
                     </button>
                   </form>
@@ -144,7 +144,7 @@ export function TechnicianPortal() {
                     <p style={{ fontSize: '.9rem', margin: '6px 0', color: 'var(--text-highlight)' }}>
                       {inc.repairEvidence?.workDescription}
                     </p>
-                    <div className="ltr-val" style={{ fontSize: '.8rem', color: 'var(--stone)', fontFamily: 'monospace' }}>
+                    <div className="ltr-val" style={{ fontSize: '.8rem', color: 'var(--stone)', fontFamily: 'monospace', wordBreak: 'break-all', overflowWrap: 'anywhere' }}>
                       SHA-256: {inc.repairEvidence?.evidenceHashSha256}
                     </div>
                   </div>

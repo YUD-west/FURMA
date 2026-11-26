@@ -83,7 +83,7 @@ export function VerifierPortal() {
   );
 
   return (
-    <div className="wrap" style={{ paddingTop: '100px' }}>
+    <div className="wrap">
       <h2>{t.verifier.title}</h2>
       <p className="muted" style={{ marginTop: '12px' }}>
         {t.verifier.subtitle}
@@ -133,7 +133,7 @@ export function VerifierPortal() {
             const isDisputed = inc.status === 'DISPUTED';
 
             return (
-              <div key={inc.id} style={{ background: 'var(--earth)', padding: '32px', borderRadius: '4px', border: '1px solid var(--clay)' }}>
+              <div key={inc.id} className="portal-card" style={{ background: 'var(--earth)', padding: 'clamp(14px, 4vw, 28px)', borderRadius: '4px', border: '1px solid var(--clay)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
                   <div>
                     <span style={{ fontSize: '.85rem', color: isVerified ? 'var(--water)' : isDisputed ? 'var(--ochre)' : 'var(--ochre)' }}>
@@ -231,10 +231,10 @@ export function VerifierPortal() {
                       />
                     </div>
 
-                    <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                       <button
                         className="btn p"
-                        style={{ background: 'var(--water)', borderColor: 'var(--water)', color: 'var(--basalt)' }}
+                        style={{ flex: '1 1 200px', minHeight: '48px', background: 'var(--water)', borderColor: 'var(--water)', color: 'var(--basalt)' }}
                         disabled={submitting}
                         onClick={() => handleVerify(inc.id, true)}
                       >
@@ -242,7 +242,7 @@ export function VerifierPortal() {
                       </button>
                       <button
                         className="btn"
-                        style={{ borderColor: 'var(--ochre)', color: 'var(--ochre)' }}
+                        style={{ flex: '1 1 200px', minHeight: '48px', borderColor: 'var(--ochre)', color: 'var(--ochre)' }}
                         disabled={submitting}
                         onClick={() => handleVerify(inc.id, false)}
                       >

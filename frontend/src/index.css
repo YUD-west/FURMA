@@ -31,7 +31,7 @@
   --btn-hover-bg: rgba(239, 232, 214, 0.12);
   --serif: 'Newsreader', Georgia, serif;
   --sans: 'Schibsted Grotesk', system-ui, sans-serif;
-  --pad: clamp(20px, 5vw, 72px);
+  --pad: clamp(14px, 4.5vw, 72px);
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -68,6 +68,8 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 72px;
+  overflow-x: hidden;
+  width: 100%;
 }
 
 *, *::before, *::after {
@@ -80,6 +82,10 @@ body {
   color: var(--ivory);
   font: 400 17px/1.6 var(--sans);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  width: 100%;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 #root {
@@ -143,18 +149,29 @@ a {
 }
 
 .btn {
-  display: inline-block;
-  padding: 14px 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 22px;
+  min-height: 44px;
   border: 1px solid var(--ivory);
   text-decoration: none;
   font-weight: 500;
   font-size: 0.95rem;
   border-radius: 2px;
-  transition: background 0.25s, color 0.25s, border-color 0.25s;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.1s;
   cursor: pointer;
   background: none;
   color: var(--ivory);
   font-family: inherit;
+  box-sizing: border-box;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.btn:active {
+  transform: scale(0.98);
+  opacity: 0.92;
 }
 .btn.p {
   background: var(--ivory);
@@ -674,36 +691,86 @@ footer {
   font-size: 0.9rem;
 }
 
+.mobile-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 19;
+  animation: fadeIn 0.2s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.mobile-bottom-bar {
+  display: none;
+}
+
 @media (max-width: 860px) {
   #nb {
     display: block;
+    min-height: 40px;
+    touch-action: manipulation;
   }
   #nl {
     display: none;
-    position: absolute;
-    top: 68px;
+    position: fixed;
+    top: calc(68px + max(env(safe-area-inset-top, 0px), 0px));
     left: 0;
     right: 0;
+    max-height: calc(100vh - 72px - max(env(safe-area-inset-top, 0px), 0px));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     gap: 0;
-    background: var(--basalt);
-    padding: 12px var(--pad) 24px;
+    background: var(--header-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 2px solid var(--clay);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+    padding: 8px var(--pad) 24px;
+    z-index: 25;
   }
   #nl.open {
     display: flex;
+    animation: slideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   }
   #nl a {
-    padding: 12px 0;
+    padding: 13px 4px;
     width: 100%;
-    font-size: 1.05rem;
+    font-size: 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    box-sizing: border-box;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
-  #nl a.btn {
-    width: auto;
-    margin-top: 12px;
+  #nl a:active {
+    background: var(--btn-hover-bg);
+  }
+  #nl a:last-of-type {
+    border-bottom: none;
+  }
+  #nl a.btn,
+  #nl button.btn {
+    width: 100%;
+    margin-top: 14px;
+    min-height: 48px;
+    justify-content: center;
   }
   header.op {
-    background: var(--basalt);
+    background: var(--header-bg);
   }
   .hc {
     grid-template-columns: 1fr;
@@ -761,6 +828,124 @@ footer {
   .bars .t {
     grid-column: 1 / -1;
     grid-row: 2;
+  }
+}
+
+@media (max-width: 768px) {
+  .mobile-bottom-bar {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: calc(56px + max(env(safe-area-inset-bottom, 0px), 6px));
+    background: var(--header-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--clay);
+    z-index: 30;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), 6px);
+    box-sizing: border-box;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.25);
+    justify-content: space-around;
+    align-items: center;
+  }
+  .mob-nav-item {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    color: var(--stone);
+    padding: 4px 2px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 500;
+    transition: color 0.2s, transform 0.1s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 48px;
+  }
+  .mob-nav-item:active {
+    transform: scale(0.92);
+  }
+  .mob-nav-item.active {
+    color: var(--water);
+    font-weight: 700;
+  }
+  .mob-nav-icon {
+    font-size: 1.25rem;
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+  .mob-nav-label {
+    max-width: 80px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: 0.01em;
+  }
+  main#main {
+    padding-bottom: calc(66px + max(env(safe-area-inset-bottom, 0px), 6px)) !important;
+  }
+  .wrap {
+    padding: 80px var(--pad) 28px !important;
+  }
+  .band .wrap {
+    padding: 40px var(--pad) 40px !important;
+  }
+  .hide-on-mobile {
+    display: none !important;
+  }
+  h2 {
+    font-size: clamp(1.65rem, 6vw, 2.4rem);
+    max-width: 100%;
+  }
+  h3 {
+    font-size: clamp(1.2rem, 4.2vw, 1.7rem);
+  }
+  .hero h1 {
+    font-size: clamp(1.95rem, 7.5vw, 3.6rem);
+    max-width: 100%;
+  }
+  .hero p {
+    font-size: 0.98rem;
+    margin: 16px 0 24px;
+  }
+  .hero .ac {
+    flex-direction: column;
+    width: 100%;
+    gap: 10px;
+  }
+  .hero .ac .btn {
+    width: 100%;
+    text-align: center;
+  }
+  .hc {
+    padding: 95px var(--pad) 32px;
+    grid-template-columns: 1fr;
+  }
+  .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px;
+    margin: 28px 0 0;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tabs button {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 10px 16px;
+    font-size: 0.88rem;
+    min-height: 44px;
   }
 }
 

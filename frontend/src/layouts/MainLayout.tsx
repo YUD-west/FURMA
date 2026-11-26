@@ -102,7 +102,7 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
               }}
             >
               <span>{resolvedTheme === 'dark' ? '🌙' : '☀️'}</span>
-              <span style={{ fontSize: '.74rem', color: 'var(--stone)' }}>
+              <span className="hide-on-mobile" style={{ fontSize: '.74rem', color: 'var(--stone)' }}>
                 {theme === 'system' ? t.settings.themeSystem : resolvedTheme === 'dark' ? t.settings.themeDark : t.settings.themeLight}
               </span>
             </button>
@@ -220,7 +220,59 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
         </div>
       </header>
 
+      {/* Mobile Drawer Backdrop */}
+      {menuOpen && (
+        <div
+          className="mobile-drawer-backdrop"
+          onClick={() => setMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
       <main id="main">{children}</main>
+
+      {/* Native Android Mobile Bottom Navigation Bar */}
+      <nav className="mobile-bottom-bar" aria-label="Mobile Navigation">
+        <button
+          type="button"
+          className={`mob-nav-item ${currentView === 'public' ? 'active' : ''}`}
+          onClick={() => handleNav('public')}
+          aria-label={t.nav.overview}
+        >
+          <span className="mob-nav-icon">🏛️</span>
+          <span className="mob-nav-label">{t.nav.overview}</span>
+        </button>
+
+        <button
+          type="button"
+          className={`mob-nav-item ${currentView === 'map' ? 'active' : ''}`}
+          onClick={() => handleNav('map')}
+          aria-label={t.nav.nationalMap}
+        >
+          <span className="mob-nav-icon">🗺️</span>
+          <span className="mob-nav-label">{t.nav.nationalMap}</span>
+        </button>
+
+        <button
+          type="button"
+          className={`mob-nav-item ${currentView === 'citizen' ? 'active' : ''}`}
+          onClick={() => handleNav('citizen')}
+          aria-label={t.nav.citizen}
+        >
+          <span className="mob-nav-icon">📢</span>
+          <span className="mob-nav-label">{t.nav.citizen}</span>
+        </button>
+
+        <button
+          type="button"
+          className={`mob-nav-item ${currentView === 'settings' ? 'active' : ''}`}
+          onClick={() => handleNav('settings')}
+          aria-label={t.nav.settings}
+        >
+          <span className="mob-nav-icon">⚙️</span>
+          <span className="mob-nav-label">{t.nav.settings}</span>
+        </button>
+      </nav>
 
       {/* Footer */}
       <footer id="about">
