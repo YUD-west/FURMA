@@ -51,6 +51,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     // Update HTML root attributes for complete RTL / LTR layout and language tag
     document.documentElement.setAttribute('dir', dir);
     document.documentElement.setAttribute('lang', language);
+    const currentT = translationsMap[language] || en;
+    document.title = `${currentT.common.appName} — ${currentT.common.tagline}`;
   }, [language, dir]);
 
   const setLanguage = (newLang: Language) => {

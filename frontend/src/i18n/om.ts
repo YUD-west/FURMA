@@ -204,6 +204,20 @@ export const om: Translations = {
     confirmCorroborateButton: 'Balleessaa Mirkaneessi',
     reportFormTitle: 'Gabaasa Dhiyeessi (Tarkaanfii 1)',
     reportFormSubtitle: 'Bakka bishaan cabe agarsiisuun mallattoo jalqabaa lafarratti kenni.',
+    fullNameLabel: 'Maqaa Guutuu',
+    fullNamePlaceholder: 'fkn, Almaaz Taaddasaa',
+    phoneLabel: 'Lakkoofsa Bilbilaa',
+    phonePlaceholder: 'fkn, +251 91 123 4567',
+    ageLabel: 'Umurii',
+    agePlaceholder: 'fkn, 34',
+    kebeleLabel: 'Ganda / Qee\'ee',
+    kebelePlaceholder: 'fkn, Ganda 02, Amboo',
+    fanIdLabel: 'Waraqaa Eenyummaa Biyyooleessaa / Fayda (FAN)',
+    fanIdPlaceholder: 'fkn, FAN-8492-3019-4821',
+    fanIdHelp:
+      'Lakk. Eenyummaa Fayda (FAN) filannoodha: mirkaneessa lammummaa fi itti-gaafatamummaa hawaasaaf oola.',
+    optionalBadge: 'Filannoodha',
+    defaultDescription: 'Siilindarii pampii dhangala\'aa fi qabannoon guutummaatti citeera.',
     waterPointCodeLabel: 'Koodii Eeboo Bishaanii',
     categoryLabel: 'Gosa Miidhamaa',
     fieldGpsLabel: 'Iddoo GPS Lafarraa',
@@ -234,6 +248,8 @@ export const om: Translations = {
     dispatchTechnicianTitle: 'Tarkaanfii 4: Ogeessa Suuphaa Ramadi',
     dispatchTechnicianSubtitle: 'Ogeessa seera qabeessa hojii kanaaf qabi.',
     selectTechnicianLabel: 'Ogeessa Teeknikaa Filadhu',
+    techOption1: 'Dastaa Alamayyo (Ogeessa Pampii Mirkanaa\'aa #ET-482)',
+    techOption2: 'Baqqalaa Taaddasaa (Elektiriikii fi Aduu #ET-912)',
     dispatchButton: 'Ajaja Hojii Ergi',
     acceptedMessage: 'Itti-gaafatamummaan dhaabbatichaan fudhatameera!',
     dispatchedMessage: 'Ogeessi teeknikaa ajaja hojii waliin ramadameera!',
@@ -252,6 +268,9 @@ export const om: Translations = {
     claimHashLabel: 'Koodii SHA-256 Ragaa',
     completedAtLabel: 'Guyyaa Xumurame',
     claimSuccessMessage: 'Ragaan suuphaa milkaa\'inaan galmaa\'eera!',
+    defaultPartsReplaced: 'Afridev U-Seal 63.5mm, Bobbiinii Fuulkiiraamii, Qabannoo Qindeessaa 12mm',
+    defaultWorkDescription:
+      'Siliindarii gogaa jijjiirameera, shiboon walqabsiisaa sirreeffameera, qabannoon sibilaa suupheera.',
   },
 
   verifier: {
@@ -274,6 +293,10 @@ export const om: Translations = {
     recordVideoProofLabel: 'Viidiyoo Ragaa Bishaan Yaa\'uu Kaasi (Kaameraa)',
     videoAttached: '✓ Viidiyoon Qabsiifameera',
     fieldNotesLabel: 'Yaadannoo Sakatta\'iinsa Lafarraa',
+    defaultVerificationNotes:
+      'Bishaanni qulqulluun yeroo hunda yaa\'uun lafarratti mirkanaa\'eera. Dhangala\'iinsi baaldiin lk. 20 safarameera.',
+    defaultDisputeNotes:
+      'Sakatta\'iinsi kufaa ta\'e: Bishaanni HIN YAA\'U. Hojiin deebi\'ee akka hojjatamuuf ergamee kaffaltiin hidhameera.',
     confirmRestorationButton: '✓ Haaromsa Mirkaneessi (Bishaan Yaa\'aa Jira)',
     disputeClaimButton: 'Suuphaa Kufaa Taasisi (Bishaan Hin Yaa\'u)',
     independentAttestationRecorded: 'Ragaan Walabaa Galmaa\'eera:',

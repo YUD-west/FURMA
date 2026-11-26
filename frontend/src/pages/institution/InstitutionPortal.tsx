@@ -7,7 +7,7 @@ export function InstitutionPortal() {
   const { t, isRtl } = useTranslation();
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [selectedTech, setSelectedTech] = useState('usr-tech-01');
-  const [techName, setTechName] = useState('Desta Alemayehu (Certified Pump Tech #ET-482)');
+  const [techName, setTechName] = useState('');
   const [message, setMessage] = useState<string | null>(null);
 
   const loadIncidents = () => {
@@ -30,7 +30,8 @@ export function InstitutionPortal() {
 
   const handleAssign = async (incidentId: string) => {
     try {
-      const res = await api.assignTechnician(incidentId, selectedTech, techName);
+      const assignedName = techName || (selectedTech === 'usr-tech-02' ? t.institution.techOption2 : t.institution.techOption1);
+      const res = await api.assignTechnician(incidentId, selectedTech, assignedName);
       setMessage(res.message || t.institution.dispatchedMessage);
       loadIncidents();
     } catch {
@@ -132,8 +133,8 @@ export function InstitutionPortal() {
                       }}
                       style={{ padding: '10px 16px', background: 'var(--basalt)', border: '1px solid var(--clay)', color: 'var(--ivory)', borderRadius: '2px' }}
                     >
-                      <option value="usr-tech-01">Desta Alemayehu (Certified Pump Tech #ET-482)</option>
-                      <option value="usr-tech-02">Bekele Tadesse (Electrical & Solar #ET-912)</option>
+                      <option value="usr-tech-01">{t.institution.techOption1}</option>
+                      <option value="usr-tech-02">{t.institution.techOption2}</option>
                     </select>
                     <button
                       className="btn"

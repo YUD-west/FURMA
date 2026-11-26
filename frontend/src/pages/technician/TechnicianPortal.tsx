@@ -6,8 +6,8 @@ import type { Incident } from '../../types';
 export function TechnicianPortal() {
   const { t, isRtl } = useTranslation();
   const [incidents, setIncidents] = useState<Incident[]>([]);
-  const [workDescription, setWorkDescription] = useState('Replaced leather cup seals, adjusted connecting rods, and welded reinforced steel handle.');
-  const [parts, setParts] = useState('Afridev U-Seal 63.5mm, Fulcrum Bobbin, Connecting Rod 12mm');
+  const [workDescription, setWorkDescription] = useState('');
+  const [parts, setParts] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -22,15 +22,19 @@ export function TechnicianPortal() {
   const handleSubmitClaim = async (incidentId: string) => {
     setSubmitting(true);
     try {
-      const partsArray = parts.split(',').map((p) => p.trim()).filter(Boolean);
+      const finalParts = parts.trim() || t.technician.defaultPartsReplaced;
+      const finalWorkDescription = workDescription.trim() || t.technician.defaultWorkDescription;
+      const partsArray = finalParts.split(',').map((p) => p.trim()).filter(Boolean);
       const res = await api.submitRepairClaim({
         incidentId,
-        workDescription,
+        workDescription: finalWorkDescription,
         partsReplaced: partsArray,
         evidenceMediaUrls: ['/assets/evidence/repaired-cylinder.jpg', '/assets/evidence/parts-receipt.jpg'],
       });
       setMessage(res.message || t.technician.claimSuccessMessage);
       loadIncidents();
+      setWorkDescription('');
+      setParts('');
     } catch {
       setMessage(t.common.error);
     } finally {
@@ -101,9 +105,9 @@ export function TechnicianPortal() {
                       </label>
                       <input
                         type="text"
+                        placeholder={t.technician.defaultPartsReplaced}
                         value={parts}
                         onChange={(e) => setParts(e.target.value)}
-                        required
                         style={{ width: '100%', padding: '10px 14px', background: 'var(--basalt)', border: '1px solid var(--clay)', color: 'var(--ivory)', borderRadius: '2px' }}
                       />
                     </div>
@@ -114,9 +118,9 @@ export function TechnicianPortal() {
                       </label>
                       <textarea
                         rows={3}
+                        placeholder={t.technician.defaultWorkDescription}
                         value={workDescription}
                         onChange={(e) => setWorkDescription(e.target.value)}
-                        required
                         style={{ width: '100%', padding: '10px 14px', background: 'var(--basalt)', border: '1px solid var(--clay)', color: 'var(--ivory)', borderRadius: '2px' }}
                       />
                     </div>

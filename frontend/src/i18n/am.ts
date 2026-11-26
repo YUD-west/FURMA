@@ -204,6 +204,20 @@ export const am: Translations = {
     confirmCorroborateButton: 'ብልሽቱን አረጋግጥ',
     reportFormTitle: 'የብልሽት ሪፖርት አቅርብ (ደረጃ 1)',
     reportFormSubtitle: 'የተበላሸ የውሃ ነጥብን ሪፖርት በማድረግ የመጀመሪያውን የመስክ ምልክት ይስጡ።',
+    fullNameLabel: 'ሙሉ ስም',
+    fullNamePlaceholder: 'ለምሳሌ፡ አልማዝ ታደሰ',
+    phoneLabel: 'ስልክ ቁጥር',
+    phonePlaceholder: 'ለምሳሌ፡ +251 91 123 4567',
+    ageLabel: 'ዕድሜ',
+    agePlaceholder: 'ለምሳሌ፡ 34',
+    kebeleLabel: 'ቀበሌ / አካባቢ',
+    kebelePlaceholder: 'ለምሳሌ፡ ቀበሌ 02፣ አምቦ',
+    fanIdLabel: 'ብሔራዊ መታወቂያ / የፋይዳ ቁጥር (FAN)',
+    fanIdPlaceholder: 'ለምሳሌ፡ FAN-8492-3019-4821',
+    fanIdHelp:
+      'የፋይዳ ዲጂታል ብሔራዊ መታወቂያ (FAN) ቁጥር እንደ አማራጭ ለዜጋው ማንነት ማረጋገጫ እና ተጠያቂነት ይጠቅማል።',
+    optionalBadge: 'አማራጭ',
+    defaultDescription: 'የፓምፑ ሲሊንደር ይፈሳል እንዲሁም እጀታው ሙሉ በሙሉ ተነጥሏል።',
     waterPointCodeLabel: 'የውሃ ነጥብ መለያ ኮድ',
     categoryLabel: 'የብልሽት ዘርፍ',
     fieldGpsLabel: 'የቦታው ጂፒኤስ መጋጠሚያ',
@@ -234,6 +248,8 @@ export const am: Translations = {
     dispatchTechnicianTitle: 'ደረጃ 4፡ የተመሰከረለት ቴክኒሻን መድብ',
     dispatchTechnicianSubtitle: 'የተመሰከረለት የጥገና ቴክኒሻን ከዚህ የስራ ትዕዛዝ ጋር ያገናኙ።',
     selectTechnicianLabel: 'ቴክኒሻን ይምረጡ',
+    techOption1: 'ደስታ አለማየሁ (የተመሰከረለት የፓምፕ ቴክኒሻን #ET-482)',
+    techOption2: 'በቀለ ታደሰ (የኤሌክትሪክ እና የፀሐይ ኃይል #ET-912)',
     dispatchButton: 'የስራ ትዕዛዝ ላክ',
     acceptedMessage: 'በተቋሙ በይፋ ኃላፊነት ተወስዷል!',
     dispatchedMessage: 'ቴክኒሻኑ የስራ ትዕዛዝ ተሰጥቶት ተመድቧል!',
@@ -252,6 +268,9 @@ export const am: Translations = {
     claimHashLabel: 'የሪፖርቱ SHA-256 ዲጂታል መለያ',
     completedAtLabel: 'የተጠናቀቀበት ቀን',
     claimSuccessMessage: 'የጥገና ሪፖርቱ በተሳካ ሁኔታ ቀርቧል!',
+    defaultPartsReplaced: 'አፍሪዴቭ ዩ-ሲል 63.5 ሚሜ፣ ፉልክረም ቦቢን፣ ማገናኛ ዘንግ 12 ሚሜ',
+    defaultWorkDescription:
+      'የቆዳ ሲሊንደር ማህተሞች ተተክተዋል፣ የማገናኛ ዘንጎች ተስተካክለዋል፣ እንዲሁም የተጠናከረ የብረት እጀታ ተበይዷል።',
   },
 
   verifier: {
@@ -274,6 +293,10 @@ export const am: Translations = {
     recordVideoProofLabel: 'የሚፈሰውን ውሃ ቪዲዮ ማስረጃ አንሳ / ስቀል (ካሜራ)',
     videoAttached: '✓ የቪዲዮ ማስረጃ ተያይዟል',
     fieldNotesLabel: 'የገለልተኛ አረጋጋጭ የመስክ ማስታወሻ',
+    defaultVerificationNotes:
+      'ቀጣይነት ያለው ንጹህ የውሃ ፍሰት በቦታው ተረጋግጧል። የፍሰት መጠኑ በመደበኛ 20 ሊትር ባልዲ ተለክቷል።',
+    defaultDisputeNotes:
+      'የመስክ ፍተሻው አልተሳካም፡ ውሃ አይፈስም። ክፍያው ታግዶ የስራ ትዕዛዙ እንደገና እንዲሰራ ተመልሷል።',
     confirmRestorationButton: '✓ መልሶ ማቋቋሙን አረጋግጥ (ውሃ እየፈሰሰ ነው)',
     disputeClaimButton: 'ጥገናውን ውድቅ አድርግ (ውሃ አልፈሰሰም)',
     independentAttestationRecorded: 'ገለልተኛ ማረጋገጫ ተመዝግቧል፡',

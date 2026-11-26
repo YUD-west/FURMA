@@ -103,7 +103,7 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
             >
               <span>{resolvedTheme === 'dark' ? '🌙' : '☀️'}</span>
               <span style={{ fontSize: '.74rem', color: 'var(--stone)' }}>
-                {theme === 'system' ? 'Auto' : resolvedTheme === 'dark' ? 'Dark' : 'Light'}
+                {theme === 'system' ? t.settings.themeSystem : resolvedTheme === 'dark' ? t.settings.themeDark : t.settings.themeLight}
               </span>
             </button>
 

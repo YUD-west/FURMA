@@ -208,6 +208,20 @@ export const en: Translations = {
     confirmCorroborateButton: 'Confirm / Corroborate Breakage',
     reportFormTitle: 'Report an Incident (Step 1)',
     reportFormSubtitle: 'Flag a failed water point. Give the initial signal on the ground.',
+    fullNameLabel: 'Full Name',
+    fullNamePlaceholder: 'e.g., Almaz Tadesse',
+    phoneLabel: 'Phone Number',
+    phonePlaceholder: 'e.g., +251 91 123 4567',
+    ageLabel: 'Age',
+    agePlaceholder: 'e.g., 34',
+    kebeleLabel: 'Kebele / Locality',
+    kebelePlaceholder: 'e.g., Kebele 02, Ambo',
+    fanIdLabel: 'National ID / Fayda FAN Number',
+    fanIdPlaceholder: 'e.g., FAN-8492-3019-4821',
+    fanIdHelp:
+      'Optional Fayda National ID (FAN) for cryptographic citizen verification and civic accountability.',
+    optionalBadge: 'Optional',
+    defaultDescription: 'Pump cylinder leaking and handle has completely detached.',
     waterPointCodeLabel: 'Water Point Code',
     categoryLabel: 'Category',
     fieldGpsLabel: 'Field GPS Location',
@@ -238,6 +252,8 @@ export const en: Translations = {
     dispatchTechnicianTitle: 'Step 4: Dispatch Certified Technician',
     dispatchTechnicianSubtitle: 'Bind a certified repair technician to this work order.',
     selectTechnicianLabel: 'Select Certified Technician',
+    techOption1: 'Desta Alemayehu (Certified Pump Tech #ET-482)',
+    techOption2: 'Bekele Tadesse (Electrical & Solar #ET-912)',
     dispatchButton: 'Dispatch Work Order',
     acceptedMessage: 'Responsibility accepted by named institution!',
     dispatchedMessage: 'Technician successfully dispatched with work order!',
@@ -256,6 +272,9 @@ export const en: Translations = {
     claimHashLabel: 'Claim SHA-256 Digest',
     completedAtLabel: 'Completed At',
     claimSuccessMessage: 'Repair claim submitted successfully!',
+    defaultPartsReplaced: 'Afridev U-Seal 63.5mm, Fulcrum Bobbin, Connecting Rod 12mm',
+    defaultWorkDescription:
+      'Replaced leather cup seals, adjusted connecting rods, and welded reinforced steel handle.',
   },
 
   verifier: {
@@ -278,6 +297,10 @@ export const en: Translations = {
     recordVideoProofLabel: 'Record / Upload Flowing Water Proof Video (Camera)',
     videoAttached: '✓ Attached Video',
     fieldNotesLabel: 'Field Verification Notes',
+    defaultVerificationNotes:
+      'Continuous clear stream confirmed on-site. Flow rate measured using standard 20L bucket test.',
+    defaultDisputeNotes:
+      'Inspection failed on-site: Water is NOT flowing. Work order returned for re-work. Escrow payout locked.',
     confirmRestorationButton: '✓ Confirm Restoration (Water is Flowing)',
     disputeClaimButton: 'Dispute Claim (Water Not Restored)',
     independentAttestationRecorded: 'Independent Attestation Recorded:',

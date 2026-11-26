@@ -10,8 +10,13 @@ export function CitizenPortal() {
   const { t, isRtl } = useTranslation();
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'REPAIRED' | 'DISPUTED' | 'IN_PROGRESS'>('ALL');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [age, setAge] = useState('');
+  const [kebele, setKebele] = useState('');
+  const [nationalId, setNationalId] = useState('');
   const [code, setCode] = useState('WP-ETH-AM-002');
-  const [description, setDescription] = useState('Pump cylinder leaking and handle has completely detached.');
+  const [description, setDescription] = useState('');
   const [category, setCategory] = useState('PUMP_FAILURE');
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
@@ -42,17 +47,30 @@ export function CitizenPortal() {
   const handleReport = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    const finalDescription = description.trim() || t.citizen.defaultDescription;
+    const citizenMeta = [
+      fullName ? `Reporter: ${fullName}` : null,
+      phone ? `Phone: ${phone}` : null,
+      age ? `Age: ${age}` : null,
+      kebele ? `Kebele: ${kebele}` : null,
+      nationalId ? `FAN: ${nationalId}` : null,
+      coords ? `GPS: ${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}` : null,
+    ].filter(Boolean).join(' | ');
+
+    const compiledDescription = citizenMeta ? `${finalDescription} [${citizenMeta}]` : finalDescription;
+
     try {
       const res = await api.reportIncident({
         waterPointId: 'wp-am-01',
         waterPointCode: code,
-        waterPointName: 'Ambo Kebele 02 Community Well',
-        description: coords ? `${description} [Field GPS: ${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}]` : description,
+        waterPointName: kebele ? `${kebele} Community Water Point` : 'Ambo Kebele 02 Community Well',
+        description: compiledDescription,
         breakageCategory: category,
         evidenceMediaUrls: [capturedPhotoName ? `/uploads/${capturedPhotoName}` : '/assets/evidence/broken-handle.jpg'],
       });
       setMessage(res.message || t.common.success);
       loadIncidents();
+      setDescription('');
     } catch {
       setMessage(t.common.error);
     } finally {
@@ -492,6 +510,84 @@ export function CitizenPortal() {
             {t.citizen.reportFormSubtitle}
           </p>
           <form onSubmit={handleReport}>
+            {/* Citizen Identity & Verification Fields */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '14px', marginBottom: '16px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>
+                  {t.citizen.fullNameLabel} <span style={{ fontSize: '.75rem', color: 'var(--ochre)' }}>({t.citizen.optionalBadge})</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder={t.citizen.fullNamePlaceholder}
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  style={{ width: '100%', padding: '10px 14px', background: 'var(--basalt)', border: '1px solid var(--clay)', color: 'var(--ivory)', borderRadius: '2px' }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>
+                  {t.citizen.phoneLabel} <span style={{ fontSize: '.75rem', color: 'var(--ochre)' }}>({t.citizen.optionalBadge})</span>
+                </label>
+                <input
+                  type="tel"
+                  placeholder={t.citizen.phonePlaceholder}
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="ltr-val"
+                  style={{ width: '100%', padding: '10px 14px', background: 'var(--basalt)', border: '1px solid var(--clay)', color: 'var(--ivory)', borderRadius: '2px' }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>
+                  {t.citizen.ageLabel} <span style={{ fontSize: '.75rem', color: 'var(--ochre)' }}>({t.citizen.optionalBadge})</span>
+                </label>
+                <input
+                  type="number"
+                  min="1"
+                  max="120"
+                  placeholder={t.citizen.agePlaceholder}
+                  value={age}
+                  onChange={(e) => setAge(e.target.value)}
+                  className="ltr-val"
+                  style={{ width: '100%', padding: '10px 14px', background: 'var(--basalt)', border: '1px solid var(--clay)', color: 'var(--ivory)', borderRadius: '2px' }}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '14px', marginBottom: '16px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>
+                  {t.citizen.kebeleLabel}
+                </label>
+                <input
+                  type="text"
+                  placeholder={t.citizen.kebelePlaceholder}
+                  value={kebele}
+                  onChange={(e) => setKebele(e.target.value)}
+                  style={{ width: '100%', padding: '10px 14px', background: 'var(--basalt)', border: '1px solid var(--clay)', color: 'var(--ivory)', borderRadius: '2px' }}
+                />
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>
+                  {t.citizen.fanIdLabel} <span style={{ fontSize: '.75rem', color: 'var(--ochre)' }}>({t.citizen.optionalBadge})</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder={t.citizen.fanIdPlaceholder}
+                  value={nationalId}
+                  onChange={(e) => setNationalId(e.target.value)}
+                  className="ltr-val"
+                  style={{ width: '100%', padding: '10px 14px', background: 'var(--basalt)', border: '1px solid var(--clay)', color: 'var(--ivory)', borderRadius: '2px' }}
+                />
+              </div>
+            </div>
+            <div style={{ fontSize: '.78rem', color: 'var(--stone)', marginTop: '-8px', marginBottom: '16px' }}>
+              ℹ️ {t.citizen.fanIdHelp}
+            </div>
+
             <div style={{ marginBottom: '16px' }}>
               <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>{t.citizen.waterPointCodeLabel}</label>
               <input
@@ -564,9 +660,9 @@ export function CitizenPortal() {
               <label style={{ display: 'block', fontSize: '.85rem', color: 'var(--stone)', marginBottom: '6px' }}>{t.citizen.descriptionLabel}</label>
               <textarea
                 rows={3}
+                placeholder={t.citizen.defaultDescription}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                required
                 style={{ width: '100%', padding: '10px 14px', background: 'var(--basalt)', border: '1px solid var(--clay)', color: 'var(--ivory)', borderRadius: '2px' }}
               />
             </div>

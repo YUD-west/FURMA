@@ -11,7 +11,7 @@ export function VerifierPortal() {
   const [flowRate, setFlowRate] = useState(14.5);
   const [videoUrl] = useState('/assets/evidence/water-flowing-continuous-60s.mp4');
   const [capturedVideoName, setCapturedVideoName] = useState<string | null>(null);
-  const [notes, setNotes] = useState('Continuous clear stream confirmed on-site. Flow rate measured using standard 20L bucket test.');
+  const [notes, setNotes] = useState('');
   const [liveGps, setLiveGps] = useState<{ lat: number; lng: number } | null>(null);
   const [proximityVerified, setProximityVerified] = useState(false);
   const [solanaReceipt, setSolanaReceipt] = useState<{ signature: string; explorerUrl: string } | null>(null);
@@ -42,15 +42,17 @@ export function VerifierPortal() {
     try {
       const lat = liveGps?.lat || 8.9806;
       const lng = liveGps?.lng || 37.8532;
+      const finalNotes = isRestored
+        ? (notes.trim() || t.verifier.defaultVerificationNotes)
+        : (notes.trim() || t.verifier.defaultDisputeNotes);
+
       const res = await api.submitVerification(incidentId, {
         isRestored,
         waterFlowVideoUrl: isRestored ? (capturedVideoName ? `/uploads/${capturedVideoName}` : videoUrl) : '',
         flowRateLitersPerMin: isRestored ? flowRate : 0,
         verifierLatitude: lat,
         verifierLongitude: lng,
-        notes: isRestored
-          ? notes
-          : 'Inspection failed on-site: Water is NOT flowing. Work order returned for re-work. Escrow payout locked.',
+        notes: finalNotes,
       });
 
       if (isRestored) {
@@ -222,6 +224,7 @@ export function VerifierPortal() {
                       </label>
                       <textarea
                         rows={2}
+                        placeholder={t.verifier.defaultVerificationNotes}
                         value={notes}
                         onChange={(e) => setNotes(e.target.value)}
                         style={{ width: '100%', padding: '10px 14px', background: 'var(--basalt)', border: '1px solid var(--clay)', color: 'var(--ivory)', borderRadius: '2px' }}

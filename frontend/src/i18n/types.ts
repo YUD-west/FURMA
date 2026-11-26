@@ -215,6 +215,19 @@ export interface Translations {
     confirmCorroborateButton: string;
     reportFormTitle: string;
     reportFormSubtitle: string;
+    fullNameLabel: string;
+    fullNamePlaceholder: string;
+    phoneLabel: string;
+    phonePlaceholder: string;
+    ageLabel: string;
+    agePlaceholder: string;
+    kebeleLabel: string;
+    kebelePlaceholder: string;
+    fanIdLabel: string;
+    fanIdPlaceholder: string;
+    fanIdHelp: string;
+    optionalBadge: string;
+    defaultDescription: string;
     waterPointCodeLabel: string;
     categoryLabel: string;
     fieldGpsLabel: string;
@@ -244,6 +257,8 @@ export interface Translations {
     dispatchTechnicianTitle: string;
     dispatchTechnicianSubtitle: string;
     selectTechnicianLabel: string;
+    techOption1: string;
+    techOption2: string;
     dispatchButton: string;
     acceptedMessage: string;
     dispatchedMessage: string;
@@ -262,6 +277,8 @@ export interface Translations {
     claimHashLabel: string;
     completedAtLabel: string;
     claimSuccessMessage: string;
+    defaultPartsReplaced: string;
+    defaultWorkDescription: string;
   };
 
   // Verifier Portal
@@ -283,6 +300,8 @@ export interface Translations {
     recordVideoProofLabel: string;
     videoAttached: string;
     fieldNotesLabel: string;
+    defaultVerificationNotes: string;
+    defaultDisputeNotes: string;
     confirmRestorationButton: string;
     disputeClaimButton: string;
     independentAttestationRecorded: string;

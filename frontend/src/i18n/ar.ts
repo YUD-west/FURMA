@@ -204,6 +204,20 @@ export const ar: Translations = {
     confirmCorroborateButton: 'تأكيد العطل الميداني',
     reportFormTitle: 'تقديم بلاغ عن عطل (الخطوة 1)',
     reportFormSubtitle: 'سجل نقطة المياه المعطلة لإعطاء الإشارة الميدانية الأولى.',
+    fullNameLabel: 'الاسم الكامل',
+    fullNamePlaceholder: 'مثال: ألماز تاديسي',
+    phoneLabel: 'رقم الهاتف',
+    phonePlaceholder: 'مثال: 4567 123 91 251+',
+    ageLabel: 'العمر',
+    agePlaceholder: 'مثال: 34',
+    kebeleLabel: 'الكيبيلي / الحي السكني',
+    kebelePlaceholder: 'مثال: كيبيلي 02، أمبو',
+    fanIdLabel: 'رقم الهوية الوطنية / فايْدا (FAN)',
+    fanIdPlaceholder: 'مثال: FAN-8492-3019-4821',
+    fanIdHelp:
+      'رقم الهوية الوطنية الرقمية "فايْدا" (FAN) اختياري لتوثيق الهوية المدنية والمساءلة المجتمعية.',
+    optionalBadge: 'اختياري',
+    defaultDescription: 'تسرب في أسطوانة المضخة مع انفصال تام للذراع اليدوي.',
     waterPointCodeLabel: 'رمز نقطة المياه',
     categoryLabel: 'تصنيف العطل',
     fieldGpsLabel: 'الموقع الجغرافي الميداني (GPS)',
@@ -234,6 +248,8 @@ export const ar: Translations = {
     dispatchTechnicianTitle: 'الخطوة 4: تكليف فني صيانة معتمد',
     dispatchTechnicianSubtitle: 'ربط فني مرخص بأمر العمل هذا ومتابعته.',
     selectTechnicianLabel: 'اختر الفني المعتمد',
+    techOption1: 'ديستا أليمايهو (فني مضخات معتمد #ET-482)',
+    techOption2: 'بيكيلي تاديسي (فني كهرباء وطاقة شمسية #ET-912)',
     dispatchButton: 'إصدار أمر العمل والتكليف',
     acceptedMessage: 'تم قبول المسؤولية الرسمية وتحديد اتفاقية مستوى الخدمة!',
     dispatchedMessage: 'تم تكليف الفني بنجاح وتوجيهه إلى الموقع!',
@@ -252,6 +268,9 @@ export const ar: Translations = {
     claimHashLabel: 'بصمة التجزئة المشفرة SHA-256 للادعاء',
     completedAtLabel: 'تاريخ الإنجاز',
     claimSuccessMessage: 'تم رفع ادعاء الإصلاح وإصدار البصمة المشفرة بنجاح!',
+    defaultPartsReplaced: 'سدادة أفريديف U-Seal 63.5 مم، بكرة ارتكاز، ذراع توصيل 12 مم',
+    defaultWorkDescription:
+      'تم استبدال الحلقات الجلدية للأسطوانة، وضبط أذرع التوصيل، ولحام مقبض فولاذي مقوى.',
   },
 
   verifier: {
@@ -274,6 +293,10 @@ export const ar: Translations = {
     recordVideoProofLabel: 'تصوير / رفع فيديو إثبات تدفق المياه المستمر (الكاميرا)',
     videoAttached: '✓ تم إرفاق فيديو الإثبات',
     fieldNotesLabel: 'تقرير وملاحظات المدقق الميداني',
+    defaultVerificationNotes:
+      'تم التأكد من تدفق تيار مائي صافٍ ومستمر في الموقع. تم قياس التدفق باختبار الدلو القياسي 20 لتر.',
+    defaultDisputeNotes:
+      'فشل الفحص الميداني: الماء لا يتدفق إطلاقاً. تمت إعادة أمر العمل لإعادة الإصلاح مع تجميد الصرف.',
     confirmRestorationButton: '✓ إثبات وتأكيد عودة المياه (الماء يتدفق)',
     disputeClaimButton: 'رفض الادعاء وتسجيل نزاع (الماء لم يعد)',
     independentAttestationRecorded: 'تم تسجيل شهادة التدقيق المستقلة:',

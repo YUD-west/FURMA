@@ -204,7 +204,7 @@ export function SettingsPortal({ onNavigate }: SettingsPortalProps) {
                       color: opt.swatchAccent,
                     }}
                   >
-                    ● {opt.mode === 'system' ? `${t.settings.currentlyActive}: ${resolvedTheme}` : opt.title}
+                    ● {opt.mode === 'system' ? `${t.settings.currentlyActive}: ${resolvedTheme === 'dark' ? t.settings.themeDark : t.settings.themeLight}` : opt.title}
                   </span>
                 </div>
               </div>
