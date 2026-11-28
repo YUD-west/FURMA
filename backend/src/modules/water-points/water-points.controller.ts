@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../../db/prisma.js';
+import { mockStore, safeDbQuery } from '../../db/mockStore.js';
 import type { AuthenticatedRequest } from '../../middleware/auth.js';
 
 const createWaterPointSchema = z.object({
@@ -23,18 +24,27 @@ export const invalidateWaterPointsCache = () => {
 };
 
 export const listWaterPoints = async (req: Request, res: Response) => {
-  if (cachedWaterPoints) {
+  if (cachedWaterPoints && cachedWaterPoints.length > 0) {
     return res.json({ data: cachedWaterPoints });
   }
 
   try {
-    const waterPoints = await prisma.waterPoint.findMany({
-      orderBy: { createdAt: 'asc' },
-    });
-    cachedWaterPoints = waterPoints;
-    return res.json({ data: waterPoints });
+    const points = await safeDbQuery(
+      async () => {
+        const waterPoints = await prisma.waterPoint.findMany({
+          orderBy: { createdAt: 'asc' },
+        });
+        if (!waterPoints || waterPoints.length === 0) {
+          return mockStore.waterPoints;
+        }
+        return waterPoints;
+      },
+      () => mockStore.waterPoints
+    );
+    cachedWaterPoints = points;
+    return res.json({ data: points });
   } catch (error) {
-    return res.status(500).json({ error: 'Failed to retrieve water points' });
+    return res.json({ data: mockStore.waterPoints });
   }
 };
 

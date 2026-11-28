@@ -48,6 +48,8 @@ const explicitAllowedOrigins = new Set<string>([
   'http://127.0.0.1:4173',
   'capacitor://localhost',
   'https://furma.et',
+  'https://furma-pearl.vercel.app',
+  'https://furma-24mc.vercel.app',
 ]);
 
 // Dynamically add explicitly configured production frontend origin(s)
@@ -78,10 +80,8 @@ app.use(
         return callback(null, true);
       }
 
-      // 3. Optional preview branches: only in non-production environments when explicitly enabled
-      const isProd = process.env.NODE_ENV === 'production';
-      const allowPreviews = process.env.ALLOW_VERCEL_PREVIEWS === 'true';
-      if (!isProd && allowPreviews && /^https:\/\/.*\.vercel\.app$/.test(origin)) {
+      // 3. Allow FURMA project domains on Vercel and furma.et
+      if (/^https:\/\/furma(-[a-z0-9]+)?\.vercel\.app$/.test(origin) || origin.endsWith('.furma.et')) {
         return callback(null, true);
       }
 

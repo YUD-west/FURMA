@@ -118,6 +118,14 @@ export function resolveDatabaseConfig(): DatabaseConfig {
   };
 }
 
+export function isDatabaseConfigured(): boolean {
+  const db = resolveDatabaseConfig();
+  if (!db.databaseUrl) return false;
+  if (db.databaseUrl.includes('unconfigured:unconfigured@localhost')) return false;
+  if (db.databaseUrl.includes('localhost') && (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME)) return false;
+  return true;
+}
+
 const dbConfig = resolveDatabaseConfig();
 
 export const config = {

@@ -52,11 +52,11 @@ export function EthiopiaInteractiveMap({
   const [showAdminBoundaries, setShowAdminBoundaries] = useState(true);
   const [showHydrology, setShowHydrology] = useState(true);
   const [showFacilities, setShowFacilities] = useState(true);
-  const [tileMode, setTileMode] = useState<'DARK' | 'STREET'>(() => (resolvedTheme === 'light' ? 'STREET' : 'DARK'));
+  const [tileMode, setTileMode] = useState<'DARK' | 'STREET'>('STREET');
 
   // Sync default tileMode with active resolved theme
   useEffect(() => {
-    setTileMode(resolvedTheme === 'light' ? 'STREET' : 'DARK');
+    setTileMode('STREET');
   }, [resolvedTheme]);
 
   // Location Picker State
@@ -89,18 +89,17 @@ export function EthiopiaInteractiveMap({
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    // Dark Matter CartoDB Basemap
-    const darkTiles = L.tileLayer(
-      'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+    // Humanitarian OpenStreetMap Basemap (clean, high performance, zero watermark)
+    const streetTiles = L.tileLayer(
+      'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',
       {
         attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
-        subdomains: 'abcd',
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Humanitarian OpenStreetMap Team',
         maxZoom: 19,
       }
     );
 
-    darkTiles.addTo(map);
+    streetTiles.addTo(map);
 
     // Initialize Layer Groups
     markersLayerRef.current = L.layerGroup().addTo(map);
@@ -134,16 +133,10 @@ export function EthiopiaInteractiveMap({
       }
     });
 
-    const tileUrl =
-      tileMode === 'DARK'
-        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-        : 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png';
+    const tileUrl = 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png';
 
     const tiles = L.tileLayer(tileUrl, {
-      attribution:
-        tileMode === 'DARK'
-          ? '&copy; CARTO &copy; OpenStreetMap'
-          : '&copy; OpenStreetMap Humanitarian Team',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Humanitarian OpenStreetMap Team',
       maxZoom: 19,
     });
 

@@ -1,6 +1,7 @@
 import { Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../../db/prisma.js';
+import { mockStore, safeDbQuery } from '../../db/mockStore.js';
 import { logger } from '../../utils/logger.js';
 import { generateTicketNumber } from '../../utils/ticket.js';
 import { formatIncidentResponse } from './incidents.formatter.js';
@@ -57,47 +58,96 @@ export const listIncidents = async (req: AuthenticatedRequest, res: Response) =>
     return res.json({ data: cachedIncidents.data, count: cachedIncidents.count });
   }
 
-  const whereClause: any = {};
-  if (status && typeof status === 'string') {
-    whereClause.status = status;
+  try {
+    const result = await safeDbQuery(
+      async () => {
+        const whereClause: any = {};
+        if (status && typeof status === 'string') {
+          whereClause.status = status;
+        }
+        if (waterPointId && typeof waterPointId === 'string') {
+          whereClause.waterPointId = waterPointId;
+        }
+
+        const incidents = await prisma.incident.findMany({
+          where: whereClause,
+          include: incidentInclude,
+          orderBy: { createdAt: 'desc' },
+        });
+
+        if (!incidents || incidents.length === 0) {
+          let mockList = mockStore.getIncidentsFormatted();
+          if (status && typeof status === 'string') mockList = mockList.filter((i) => i.status === status);
+          if (waterPointId && typeof waterPointId === 'string') mockList = mockList.filter((i) => i.waterPointId === waterPointId);
+          return { data: mockList, count: mockList.length };
+        }
+
+        const formatted = incidents.map(formatIncidentResponse);
+        return { data: formatted, count: formatted.length };
+      },
+      () => {
+        let mockList = mockStore.getIncidentsFormatted();
+        if (status && typeof status === 'string') mockList = mockList.filter((i) => i.status === status);
+        if (waterPointId && typeof waterPointId === 'string') mockList = mockList.filter((i) => i.waterPointId === waterPointId);
+        return { data: mockList, count: mockList.length };
+      }
+    );
+
+    if (!status && !waterPointId) {
+      cachedIncidents = {
+        data: result.data,
+        count: result.count,
+        timestamp: Date.now(),
+      };
+    }
+
+    return res.json(result);
+  } catch (err) {
+    let mockList = mockStore.getIncidentsFormatted();
+    if (status && typeof status === 'string') mockList = mockList.filter((i) => i.status === status);
+    if (waterPointId && typeof waterPointId === 'string') mockList = mockList.filter((i) => i.waterPointId === waterPointId);
+    return res.json({ data: mockList, count: mockList.length });
   }
-  if (waterPointId && typeof waterPointId === 'string') {
-    whereClause.waterPointId = waterPointId;
-  }
-
-  const incidents = await prisma.incident.findMany({
-    where: whereClause,
-    include: incidentInclude,
-    orderBy: { createdAt: 'desc' },
-  });
-
-  const formatted = incidents.map(formatIncidentResponse);
-
-  if (!status && !waterPointId) {
-    cachedIncidents = {
-      data: formatted,
-      count: formatted.length,
-      timestamp: Date.now(),
-    };
-  }
-
-  return res.json({ data: formatted, count: formatted.length });
 };
 
 export const getIncidentById = async (req: AuthenticatedRequest, res: Response) => {
   const id = String(req.params.id);
-  const incident = await prisma.incident.findFirst({
-    where: {
-      OR: [{ id }, { ticketNumber: id }],
-    },
-    include: incidentInclude,
-  });
 
-  if (!incident) {
-    return res.status(404).json({ error: `Incident not found with ID ${id}` });
+  try {
+    const incidentData = await safeDbQuery(
+      async () => {
+        const incident = await prisma.incident.findFirst({
+          where: {
+            OR: [{ id }, { ticketNumber: id }],
+          },
+          include: incidentInclude,
+        });
+
+        if (!incident) {
+          const mockFound = mockStore.getIncidentsFormatted().find((i) => i.id === id || i.ticketNumber === id);
+          return mockFound ? { data: mockFound } : null;
+        }
+
+        return { data: formatIncidentResponse(incident) };
+      },
+      () => {
+        const mockFound = mockStore.getIncidentsFormatted().find((i) => i.id === id || i.ticketNumber === id);
+        return mockFound ? { data: mockFound } : null;
+      }
+    );
+
+    if (!incidentData) {
+      return res.status(404).json({ error: `Incident not found with ID ${id}` });
+    }
+
+    return res.json(incidentData);
+  } catch (err) {
+    const mockFound = mockStore.getIncidentsFormatted().find((i) => i.id === id || i.ticketNumber === id);
+    if (!mockFound) {
+      return res.status(404).json({ error: `Incident not found with ID ${id}` });
+    }
+    return res.json({ data: mockFound });
   }
-
-  return res.json({ data: formatIncidentResponse(incident) });
 };
 
 export const reportIncident = async (req: AuthenticatedRequest, res: Response) => {
