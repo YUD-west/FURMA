@@ -47,8 +47,8 @@ async function runVerificationSuite() {
     // 1. Health check
     const health = await testRequest(server, '/health');
     assert.strictEqual(health.status, 200, 'Health check failed');
-    assert.strictEqual(health.data.database, 'SQLite (Persistent Prisma)');
-    console.log('✅ Health check passed (Service is healthy, SQLite Persistent DB verified)');
+    assert.ok(health.data.database.includes('Prisma'), 'Database must be verified Prisma');
+    console.log(`✅ Health check passed (Service is healthy, Database: ${health.data.database})`);
 
     // 2. Authentication Test
     const loginRes = await testRequest(server, '/api/v1/auth/login', 'POST', {

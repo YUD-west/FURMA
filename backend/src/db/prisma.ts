@@ -1,21 +1,32 @@
 import { PrismaClient } from '@prisma/client';
 import { logger } from '../utils/logger.js';
+import { resolveDatabaseConfig } from '../config/index.js';
 
-export const prisma = new PrismaClient();
+const dbConfig = resolveDatabaseConfig();
 
-// Configure SQLite for blazing-fast in-memory caching, memory-mapped I/O, and WAL durability
-if (process.env.DATABASE_URL?.startsWith('file:') || !process.env.DATABASE_URL) {
-  prisma.$queryRawUnsafe('PRAGMA journal_mode = WAL;')
-    .then(() => prisma.$queryRawUnsafe('PRAGMA synchronous = NORMAL;'))
-    .then(() => prisma.$queryRawUnsafe('PRAGMA temp_store = MEMORY;'))
-    .then(() => prisma.$queryRawUnsafe('PRAGMA cache_size = -64000;')) // 64MB page cache in RAM
-    .then(() => prisma.$queryRawUnsafe('PRAGMA mmap_size = 268435456;')) // 256MB memory-mapped file access
-    .then(() => prisma.$queryRawUnsafe('PRAGMA busy_timeout = 5000;'))
-    .then(() => prisma.$queryRawUnsafe('PRAGMA foreign_keys = ON;'))
-    .then(() => {
-      logger.info('SQLite performance pragmas applied: WAL, NORMAL sync, MEMORY temp_store, 64MB cache, 256MB mmap.');
-    })
-    .catch((err) => {
-      logger.warn('Note: SQLite pragmas skipped or non-sqlite driver in use:', err?.message || err);
+// Serverless singleton pattern: reuse client across warm serverless lambda invocations
+// Prevents connection pool exhaustion in Vercel Serverless / Neon PostgreSQL
+const globalForPrisma = globalThis as unknown as { prisma: PrismaClient | undefined };
+
+export const prisma =
+  globalForPrisma.prisma ??
+  new PrismaClient({
+    datasources: {
+      db: {
+        url: dbConfig.databaseUrl,
+      },
+    },
+    log: process.env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
+  });
+
+// Ensure global singleton persists across warm serverless invocations in both development and production
+globalForPrisma.prisma = prisma;
+
+// Optional SQLite foreign_keys support if running local SQLite fallback
+if (!dbConfig.isPostgres && dbConfig.databaseUrl.startsWith('file:')) {
+  prisma
+    .$queryRawUnsafe('PRAGMA foreign_keys = ON;')
+    .catch((err: any) => {
+      logger.warn('SQLite pragma foreign_keys notice:', err?.message || err);
     });
 }

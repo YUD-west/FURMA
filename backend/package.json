@@ -5,13 +5,20 @@
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc",
+    "build": "prisma generate --schema=prisma/schema.prisma && tsc",
+    "postinstall": "prisma generate --schema=prisma/schema.prisma",
     "start": "node dist/server.js",
-    "pretest": "prisma db push --skip-generate",
-    "test": "tsx src/tests/workflow.test.ts",
-    "prisma:generate": "prisma generate",
-    "prisma:migrate": "prisma migrate dev",
-    "db:push": "prisma db push"
+    "pretest": "node -e \"const url = process.env.DATABASE_URL || ''; if (url.startsWith('postgres')) { require('child_process').execSync('npx prisma db push --schema=prisma/schema.prisma && npx prisma generate --schema=prisma/schema.prisma', { stdio: 'inherit' }); } else { require('child_process').execSync('npx prisma db push --schema=prisma/schema.sqlite.prisma && npx prisma generate --schema=prisma/schema.sqlite.prisma', { stdio: 'inherit' }); }\"",
+    "pretest:ticket": "npm run pretest",
+    "pretest:serverless": "npm run pretest",
+    "test": "tsx src/tests/workflow.test.ts && tsx src/tests/ticket.test.ts",
+    "test:serverless": "tsx src/tests/serverless.test.ts",
+    "test:ticket": "tsx src/tests/ticket.test.ts",
+    "prisma:generate": "prisma generate --schema=prisma/schema.prisma",
+    "prisma:generate:sqlite": "prisma generate --schema=prisma/schema.sqlite.prisma",
+    "prisma:migrate": "prisma migrate dev --schema=prisma/schema.prisma",
+    "db:push": "node scripts/db-push.mjs",
+    "db:seed": "tsx src/db/seed.ts --run-seed"
   },
   "dependencies": {
     "@prisma/client": "^6.4.1",

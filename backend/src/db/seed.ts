@@ -326,5 +326,18 @@ export async function seedDatabase() {
     },
   });
 
-  logger.info('Database seeded successfully with users, water points, and incidents.');
+    logger.info('Database seeded successfully with users, water points, and incidents.');
+}
+
+// Standalone execution support: npx tsx src/db/seed.ts or npm run db:seed
+if (process.argv.includes('--run-seed') || process.argv[1]?.replace(/\\/g, '/').includes('src/db/seed')) {
+  seedDatabase()
+    .then(() => {
+      logger.info('Database seeding completed successfully.');
+      process.exit(0);
+    })
+    .catch((err) => {
+      logger.error('Database seeding failed:', err);
+      process.exit(1);
+    });
 }

@@ -1,0 +1,185 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                String               @id @default(uuid())
+  email             String               @unique
+  passwordHash      String
+  fullName          String
+  phone             String?
+  role              String               @default("CITIZEN") // CITIZEN, TECHNICIAN, INSTITUTION, VERIFIER, FUNDER, ADMIN
+  solanaPublicKey   String?
+  organizationId    String?
+  organization      Organization?        @relation(fields: [organizationId], references: [id])
+  incidentsReported Incident[]           @relation("IncidentReporter")
+  corroborations    Corroboration[]
+  assignedRepairs   Incident[]           @relation("AssignedTechnician")
+  repairsDone       RepairRecord[]
+  verifications     VerificationRecord[]
+  uploadedEvidence  EvidenceMetadata[]
+  auditActions      AuditRecord[]
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  @@index([role])
+}
+
+model Organization {
+  id          String       @id @default(uuid())
+  name        String
+  region      String
+  woreda      String
+  contactInfo String?
+  members     User[]
+  waterPoints WaterPoint[]
+  incidents   Incident[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model WaterPoint {
+  id              String        @id @default(uuid())
+  name            String
+  code            String        @unique
+  region          String
+  woreda          String
+  kebele          String
+  latitude        Float
+  longitude       Float
+  hardwareType    String        // Afridev handpump, solar submersible, gravity flow
+  functionalState String        @default("FUNCTIONAL") // FUNCTIONAL, NON_FUNCTIONAL, PARTIAL
+  organizationId  String?
+  organization    Organization? @relation(fields: [organizationId], references: [id])
+  incidents       Incident[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([functionalState])
+  @@index([region, woreda])
+}
+
+model Incident {
+  id                 String              @id @default(uuid())
+  ticketNumber       String              @unique
+  waterPointId       String
+  waterPoint         WaterPoint          @relation(fields: [waterPointId], references: [id])
+  reporterId         String
+  reporter           User                @relation("IncidentReporter", fields: [reporterId], references: [id])
+  institutionId      String?
+  institution        Organization?       @relation(fields: [institutionId], references: [id])
+  assignedTechId     String?
+  assignedTech       User?               @relation("AssignedTechnician", fields: [assignedTechId], references: [id])
+  status             String              @default("REPORTED") // REPORTED, CORROBORATING, ACCEPTED, ASSIGNED, REPAIR_CLAIMED, UNDER_VERIFICATION, VERIFIED, DISPUTED, CLOSED
+  description        String
+  breakageCategory   String              @default("PUMP_FAILURE")
+  evidenceMediaUrls  String              @default("[]") // JSON string array
+  onChainPda         String?
+  evidenceFiles      EvidenceMetadata[]
+  corroborations     Corroboration[]
+  repairRecord       RepairRecord?
+  verificationRecord VerificationRecord?
+  fundingEscrow      FundingEscrow?
+  auditRecords       AuditRecord[]
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  @@index([status])
+  @@index([waterPointId])
+  @@index([createdAt])
+  @@index([assignedTechId])
+  @@index([reporterId])
+  @@index([status, createdAt])
+}
+
+model Corroboration {
+  id         String   @id @default(uuid())
+  incidentId String
+  incident   Incident @relation(fields: [incidentId], references: [id])
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  notes      String?
+  createdAt  DateTime @default(now())
+
+  @@unique([incidentId, userId])
+}
+
+model RepairRecord {
+  id                 String   @id @default(uuid())
+  incidentId         String   @unique
+  incident           Incident @relation(fields: [incidentId], references: [id])
+  technicianId       String
+  technician         User     @relation(fields: [technicianId], references: [id])
+  workDescription    String
+  partsReplaced      String   // JSON serialized array of strings
+  evidenceMediaUrls  String   @default("[]") // JSON string array
+  evidenceHashSha256 String
+  completedAt        DateTime @default(now())
+}
+
+model VerificationRecord {
+  id                   String   @id @default(uuid())
+  incidentId           String   @unique
+  incident             Incident @relation(fields: [incidentId], references: [id])
+  verifierId           String
+  verifier             User     @relation(fields: [verifierId], references: [id])
+  isRestored           Boolean
+  waterFlowVideoUrl    String
+  flowRateLitersPerMin Float?
+  verifierLatitude     Float
+  verifierLongitude    Float
+  verificationNotes    String?
+  solanaTxSignature    String?
+  verifiedAt           DateTime @default(now())
+}
+
+model EvidenceMetadata {
+  id           String   @id @default(uuid())
+  incidentId   String
+  incident     Incident @relation(fields: [incidentId], references: [id])
+  uploaderId   String
+  uploader     User     @relation(fields: [uploaderId], references: [id])
+  evidenceType String
+  storageUrl   String
+  fileName     String
+  mimeType     String
+  sizeBytes    Int
+  sha256Hash   String
+  createdAt    DateTime @default(now())
+}
+
+model FundingEscrow {
+  id                 String   @id @default(uuid())
+  incidentId         String   @unique
+  incident           Incident @relation(fields: [incidentId], references: [id])
+  funderName         String
+  funderPublicKey    String?
+  amountSol          Float    @default(0)
+  status             String   @default("HELD") // HELD, RELEASED, REFUNDED
+  conditionsMet      Boolean  @default(false)
+  releaseTxSignature String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([status])
+}
+
+model AuditRecord {
+  id            String    @id @default(uuid())
+  incidentId    String?
+  incident      Incident? @relation(fields: [incidentId], references: [id])
+  actorId       String?
+  actor         User?     @relation(fields: [actorId], references: [id])
+  actorName     String?
+  action        String
+  previousState String?
+  newState      String?
+  details       String?
+  metadataJson  String?
+  createdAt     DateTime  @default(now())
+}

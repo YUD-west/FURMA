@@ -1,6 +1,8 @@
 import { Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../../db/prisma.js';
+import { logger } from '../../utils/logger.js';
+import { generateTicketNumber } from '../../utils/ticket.js';
 import { formatIncidentResponse } from './incidents.formatter.js';
 import type { AuthenticatedRequest } from '../../middleware/auth.js';
 
@@ -123,28 +125,47 @@ export const reportIncident = async (req: AuthenticatedRequest, res: Response) =
   const reporterUser = await prisma.user.findUnique({ where: { id: reporterId } });
   const reporterName = reporterUser?.fullName || reporterUser?.email || 'Community Resident';
 
-  const ticketNumber = `FURMA-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
+  let incident: any = null;
+  let attempts = 0;
+  const maxAttempts = 5;
 
-  const incident = await prisma.incident.create({
-    data: {
-      ticketNumber,
-      waterPointId: waterPoint.id,
-      reporterId,
-      status: 'REPORTED',
-      description,
-      breakageCategory,
-      evidenceMediaUrls: JSON.stringify(evidenceMediaUrls),
-      auditRecords: {
-        create: {
-          actorId: reporterId,
-          actorName: reporterName,
-          action: 'REPORTED',
-          details: `Incident reported: ${description}`,
+  while (attempts < maxAttempts) {
+    attempts++;
+    const ticketNumber = generateTicketNumber();
+    try {
+      incident = await prisma.incident.create({
+        data: {
+          ticketNumber,
+          waterPointId: waterPoint.id,
+          reporterId,
+          status: 'REPORTED',
+          description,
+          breakageCategory,
+          evidenceMediaUrls: JSON.stringify(evidenceMediaUrls),
+          auditRecords: {
+            create: {
+              actorId: reporterId,
+              actorName: reporterName,
+              action: 'REPORTED',
+              details: `Incident reported: ${description}`,
+            },
+          },
         },
-      },
-    },
-    include: incidentInclude,
-  });
+        include: incidentInclude,
+      });
+      break;
+    } catch (err: any) {
+      if (err.code === 'P2002' && err.meta?.target?.includes('ticketNumber') && attempts < maxAttempts) {
+        logger.warn(`Ticket number collision detected (${ticketNumber}), retrying attempt ${attempts + 1}/${maxAttempts}...`);
+        continue;
+      }
+      throw err;
+    }
+  }
+
+  if (!incident) {
+    return res.status(500).json({ error: 'Failed to generate a unique ticket number. Please try again.' });
+  }
 
   const formatted = formatIncidentResponse(incident);
   invalidateIncidentsCache();
