@@ -179,4 +179,22 @@ export class SolanaService {
   }
 }
 
-export const solanaService = new SolanaService();
+let solanaInstance: SolanaService | undefined;
+
+export function getSolanaService(): SolanaService {
+  if (!solanaInstance) {
+    solanaInstance = new SolanaService();
+  }
+  return solanaInstance;
+}
+
+export const solanaService = new Proxy({} as SolanaService, {
+  get(target, prop, receiver) {
+    const service = getSolanaService();
+    const value = Reflect.get(service, prop, receiver);
+    if (typeof value === 'function') {
+      return value.bind(service);
+    }
+    return value;
+  },
+});
