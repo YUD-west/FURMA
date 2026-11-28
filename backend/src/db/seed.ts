@@ -1,12 +1,26 @@
+import { execSync } from 'child_process';
 import bcrypt from 'bcryptjs';
 import { prisma } from './prisma.js';
 import { logger } from '../utils/logger.js';
 
 export async function seedDatabase() {
-  const userCount = await prisma.user.count();
-  if (userCount > 0) {
-    logger.info('Database already contains records. Skipping seed.');
-    return;
+  try {
+    const userCount = await prisma.user.count();
+    if (userCount > 0) {
+      logger.info('Database already contains records. Skipping seed.');
+      return;
+    }
+  } catch (err: any) {
+    if (err?.code === 'P2021' || err?.message?.includes('does not exist')) {
+      logger.info('Database tables not found. Automatically synchronizing Prisma schema via db push...');
+      try {
+        execSync('npx prisma db push --skip-generate', { stdio: 'pipe' });
+      } catch (pushErr: any) {
+        logger.warn('Schema sync warning, continuing:', pushErr.message);
+      }
+    } else {
+      throw err;
+    }
   }
 
   logger.info('Seeding initial production data into SQLite database...');
