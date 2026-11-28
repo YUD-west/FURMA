@@ -1,9 +1,30 @@
 import { Connection, PublicKey, Keypair, Transaction, TransactionInstruction } from '@solana/web3.js';
-// @ts-ignore
-import bs58 from 'bs58';
 import crypto from 'crypto';
 import { config } from '../config/index.js';
 import { logger } from '../utils/logger.js';
+
+const B58_ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+
+export function encodeBase58(buffer: Uint8Array | Buffer): string {
+  const bytes = Array.from(buffer);
+  const digits = [0];
+  for (let i = 0; i < bytes.length; i++) {
+    for (let j = 0; j < digits.length; j++) digits[j] <<= 8;
+    digits[0] += bytes[i];
+    let carry = 0;
+    for (let j = 0; j < digits.length; j++) {
+      digits[j] += carry;
+      carry = (digits[j] / 58) | 0;
+      digits[j] %= 58;
+    }
+    while (carry) {
+      digits.push(carry % 58);
+      carry = (carry / 58) | 0;
+    }
+  }
+  for (let i = 0; i < bytes.length && bytes[i] === 0; i++) digits.push(0);
+  return digits.reverse().map((d) => B58_ALPHABET[d]).join('');
+}
 
 export interface AttestationResult {
   signature: string;
@@ -121,7 +142,7 @@ export class SolanaService {
     transaction.feePayer = this.operationalKeypair.publicKey;
     transaction.sign(this.operationalKeypair);
 
-    const genuineSignature = bs58.encode(transaction.signature!);
+    const genuineSignature = encodeBase58(transaction.signature!);
 
     try {
       const rawTx = transaction.serialize();
