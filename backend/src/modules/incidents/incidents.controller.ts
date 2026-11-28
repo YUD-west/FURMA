@@ -1,191 +1,8 @@
 import { Response } from 'express';
 import { z } from 'zod';
+import { prisma } from '../../db/prisma.js';
+import { formatIncidentResponse } from './incidents.formatter.js';
 import type { AuthenticatedRequest } from '../../middleware/auth.js';
-
-export interface StoredIncident {
-  id: string;
-  ticketNumber: string;
-  waterPointId: string;
-  waterPointCode: string;
-  waterPointName: string;
-  reporterId: string;
-  reporterName: string;
-  institutionId?: string;
-  institutionName?: string;
-  assignedTechId?: string;
-  assignedTechName?: string;
-  status:
-    | 'REPORTED'
-    | 'CORROBORATING'
-    | 'ACCEPTED'
-    | 'ASSIGNED'
-    | 'REPAIR_CLAIMED'
-    | 'UNDER_VERIFICATION'
-    | 'VERIFIED'
-    | 'DISPUTED'
-    | 'CLOSED';
-  description: string;
-  breakageCategory: string;
-  evidenceMediaUrls: string[];
-  corroborations: { userId: string; userName: string; notes?: string; createdAt: string }[];
-  repairEvidence?: {
-    workDescription: string;
-    partsReplaced: string[];
-    evidenceMediaUrls: string[];
-    evidenceHashSha256: string;
-    completedAt: string;
-  };
-  verification?: {
-    verifierId: string;
-    verifierName: string;
-    isRestored: boolean;
-    waterFlowVideoUrl: string;
-    flowRateLitersPerMin?: number;
-    verifierCoordinates: { lat: number; lng: number };
-    notes?: string;
-    verifiedAt: string;
-  };
-  auditLog: { action: string; actor: string; timestamp: string; details?: string }[];
-  createdAt: string;
-  updatedAt: string;
-}
-
-// In-memory persistent incident registry with realistic seed data
-export const incidentDatabase: StoredIncident[] = [
-  {
-    id: 'inc-ambo-001',
-    ticketNumber: 'FURMA-2026-001',
-    waterPointId: 'wp-am-01',
-    waterPointCode: 'WP-ETH-AM-002',
-    waterPointName: 'Ambo Kebele 02 Community Well',
-    reporterId: 'usr-citizen-01',
-    reporterName: 'Chala Dibaba',
-    institutionId: 'usr-institution-01',
-    institutionName: 'Ambo Water & Energy Bureau',
-    assignedTechId: 'usr-tech-01',
-    assignedTechName: 'Desta Alemayehu (Certified Pump Tech)',
-    status: 'REPAIR_CLAIMED',
-    description: 'Pump handle snapped and cylinder seal leaking. 1,200 residents relying on shallow creek.',
-    breakageCategory: 'PUMP_FAILURE',
-    evidenceMediaUrls: ['/assets/evidence/broken-handle.jpg'],
-    corroborations: [
-      { userId: 'usr-cit-02', userName: 'Almaz Bekele', createdAt: new Date(Date.now() - 86400000).toISOString() },
-      { userId: 'usr-cit-03', userName: 'Tolosa Geda', createdAt: new Date(Date.now() - 80000000).toISOString() },
-      { userId: 'usr-cit-04', userName: 'Girma Wondimu', createdAt: new Date(Date.now() - 75000000).toISOString() },
-    ],
-    repairEvidence: {
-      workDescription: 'Replaced leather cup seals, adjusted connecting rods, and welded reinforced steel handle.',
-      partsReplaced: ['Afridev U-Seal 63.5mm', 'Fulcrum Bobbin', 'Reinforced Handle Arm'],
-      evidenceMediaUrls: ['/assets/evidence/repaired-cylinder.jpg', '/assets/evidence/parts-receipt.jpg'],
-      evidenceHashSha256: '9f83c605d4a6f23820d49be0d771804b778cc05ee6e76d90b1e4a8f09d73d2a7',
-      completedAt: new Date(Date.now() - 3600000).toISOString(),
-    },
-    auditLog: [
-      { action: 'REPORTED', actor: 'Chala Dibaba', timestamp: new Date(Date.now() - 172800000).toISOString(), details: 'Broken pump handle and dry borehole' },
-      { action: 'CORROBORATED', actor: 'Almaz Bekele + 2 others', timestamp: new Date(Date.now() - 150000000).toISOString(), details: '3 community residents confirmed zero flow' },
-      { action: 'ACCEPTED', actor: 'Ambo Water & Energy Bureau', timestamp: new Date(Date.now() - 120000000).toISOString(), details: 'Institution formally accepted responsibility with 48h SLA' },
-      { action: 'ASSIGNED', actor: 'Ambo Water & Energy Bureau', timestamp: new Date(Date.now() - 90000000).toISOString(), details: 'Dispatched work order to technician Desta Alemayehu' },
-      { action: 'REPAIR_CLAIMED', actor: 'Desta Alemayehu (Certified Pump Tech)', timestamp: new Date(Date.now() - 3600000).toISOString(), details: 'Technician claimed repair: replaced U-Seal and handle. Awaiting independent verification.' },
-    ],
-    createdAt: new Date(Date.now() - 172800000).toISOString(),
-    updatedAt: new Date(Date.now() - 3600000).toISOString(),
-  },
-  {
-    id: 'inc-ambo-002',
-    ticketNumber: 'FURMA-2026-002',
-    waterPointId: 'wp-am-02',
-    waterPointCode: 'WP-ETH-AM-003',
-    waterPointName: 'Ambo Senkele Spring Catchment',
-    reporterId: 'usr-citizen-02',
-    reporterName: 'Almaz Bekele',
-    institutionId: 'usr-institution-01',
-    institutionName: 'Ambo Water & Energy Bureau',
-    assignedTechId: 'usr-tech-01',
-    assignedTechName: 'Desta Alemayehu (Certified Pump Tech)',
-    status: 'VERIFIED',
-    description: 'Main distribution valve seized and pipeline coupling cracked, cutting off water supply to 850 villagers.',
-    breakageCategory: 'PIPE_LEAK',
-    evidenceMediaUrls: ['/assets/evidence/broken-handle.jpg'],
-    corroborations: [
-      { userId: 'usr-cit-01', userName: 'Chala Dibaba', createdAt: new Date(Date.now() - 240000000).toISOString() },
-      { userId: 'usr-cit-03', userName: 'Tolosa Geda', createdAt: new Date(Date.now() - 230000000).toISOString() },
-    ],
-    repairEvidence: {
-      workDescription: 'Replaced 2-inch gate valve, installed high-pressure compression coupling, and flushed sediment lines.',
-      partsReplaced: ['2" Brass Gate Valve', 'HDPE Compression Coupling 63mm', 'Teflon Sealing Tape'],
-      evidenceMediaUrls: ['/assets/evidence/repaired-cylinder.jpg'],
-      evidenceHashSha256: 'a1b2c3d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef0',
-      completedAt: new Date(Date.now() - 86400000).toISOString(),
-    },
-    verification: {
-      verifierId: 'usr-verifier-01',
-      verifierName: 'Meron Haile (WaterWitness Independent Audit)',
-      isRestored: true,
-      waterFlowVideoUrl: '/assets/evidence/continuous-flow-60s.mp4',
-      flowRateLitersPerMin: 15.2,
-      verifierCoordinates: { lat: 8.9812, lng: 37.854 },
-      notes: 'Physical restoration confirmed on-site. Continuous clear water flowing at 15.2 L/min measured via 20L calibrated bucket test. Device GPS within 6 meters.',
-      verifiedAt: new Date(Date.now() - 43200000).toISOString(),
-    },
-    auditLog: [
-      { action: 'REPORTED', actor: 'Almaz Bekele', timestamp: new Date(Date.now() - 300000000).toISOString(), details: 'Spring line dry' },
-      { action: 'CORROBORATED', actor: 'Chala Dibaba + 1 other', timestamp: new Date(Date.now() - 280000000).toISOString() },
-      { action: 'ACCEPTED', actor: 'Ambo Water & Energy Bureau', timestamp: new Date(Date.now() - 250000000).toISOString(), details: 'SLA committed: 72 hours' },
-      { action: 'ASSIGNED', actor: 'Ambo Water & Energy Bureau', timestamp: new Date(Date.now() - 200000000).toISOString(), details: 'Assigned to Desta Alemayehu' },
-      { action: 'REPAIR_CLAIMED', actor: 'Desta Alemayehu', timestamp: new Date(Date.now() - 86400000).toISOString(), details: 'Valve and coupling replaced' },
-      { action: 'VERIFIED', actor: 'Meron Haile (WaterWitness)', timestamp: new Date(Date.now() - 43200000).toISOString(), details: 'RESTORED: Water flowing at 15.2 L/min. Attested on Solana Devnet.' },
-    ],
-    createdAt: new Date(Date.now() - 300000000).toISOString(),
-    updatedAt: new Date(Date.now() - 43200000).toISOString(),
-  },
-  {
-    id: 'inc-ambo-003',
-    ticketNumber: 'FURMA-2026-003',
-    waterPointId: 'wp-am-03',
-    waterPointCode: 'WP-ETH-AM-004',
-    waterPointName: 'Ambo Market Solar Water Kiosk',
-    reporterId: 'usr-citizen-03',
-    reporterName: 'Tolosa Geda',
-    institutionId: 'usr-institution-01',
-    institutionName: 'Ambo Water & Energy Bureau',
-    assignedTechId: 'usr-tech-01',
-    assignedTechName: 'Desta Alemayehu (Certified Pump Tech)',
-    status: 'DISPUTED',
-    description: 'Solar inverter trips constantly with fault code E-04; submersible pump fails to deliver water to market taps.',
-    breakageCategory: 'ELECTRICAL',
-    evidenceMediaUrls: ['/assets/evidence/broken-handle.jpg'],
-    corroborations: [
-      { userId: 'usr-cit-01', userName: 'Chala Dibaba', createdAt: new Date(Date.now() - 190000000).toISOString() },
-    ],
-    repairEvidence: {
-      workDescription: 'Reset inverter circuit breaker and claimed pump restored.',
-      partsReplaced: ['Inverter 20A DC Breaker'],
-      evidenceMediaUrls: ['/assets/evidence/repaired-cylinder.jpg'],
-      evidenceHashSha256: 'b2c3d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef01',
-      completedAt: new Date(Date.now() - 50000000).toISOString(),
-    },
-    verification: {
-      verifierId: 'usr-verifier-01',
-      verifierName: 'Meron Haile (WaterWitness Independent Audit)',
-      isRestored: false,
-      waterFlowVideoUrl: '',
-      flowRateLitersPerMin: 0,
-      verifierCoordinates: { lat: 8.983, lng: 37.856 },
-      notes: 'REPAIR REJECTED / DISPUTED: Inverter trips immediately under load and pump motor draws zero water (0.0 L/min). Water is NOT flowing. Work order returned for complete pump inspection. Escrow locked.',
-      verifiedAt: new Date(Date.now() - 18000000).toISOString(),
-    },
-    auditLog: [
-      { action: 'REPORTED', actor: 'Tolosa Geda', timestamp: new Date(Date.now() - 200000000).toISOString(), details: 'Market water kiosk dry' },
-      { action: 'CORROBORATED', actor: 'Chala Dibaba', timestamp: new Date(Date.now() - 190000000).toISOString() },
-      { action: 'ACCEPTED', actor: 'Ambo Water & Energy Bureau', timestamp: new Date(Date.now() - 170000000).toISOString() },
-      { action: 'ASSIGNED', actor: 'Ambo Water & Energy Bureau', timestamp: new Date(Date.now() - 120000000).toISOString(), details: 'Assigned to Desta Alemayehu' },
-      { action: 'REPAIR_CLAIMED', actor: 'Desta Alemayehu', timestamp: new Date(Date.now() - 50000000).toISOString(), details: 'Claimed breaker reset' },
-      { action: 'DISPUTED', actor: 'Meron Haile (WaterWitness)', timestamp: new Date(Date.now() - 18000000).toISOString(), details: 'REPAIR REJECTED: Inverter trips under load, 0 L/min flow. Water is NOT flowing. Funds locked.' },
-    ],
-    createdAt: new Date(Date.now() - 200000000).toISOString(),
-    updatedAt: new Date(Date.now() - 18000000).toISOString(),
-  },
-];
 
 const reportIncidentSchema = z.object({
   waterPointId: z.string().min(1, 'Water point ID is required'),
@@ -196,27 +13,89 @@ const reportIncidentSchema = z.object({
   evidenceMediaUrls: z.array(z.string()).default([]),
 });
 
+const incidentInclude = {
+  waterPoint: true,
+  reporter: true,
+  institution: true,
+  assignedTech: true,
+  corroborations: {
+    include: { user: true },
+  },
+  repairRecord: {
+    include: { technician: true },
+  },
+  verificationRecord: {
+    include: { verifier: true },
+  },
+  auditRecords: {
+    include: { actor: true },
+    orderBy: { createdAt: 'asc' as const },
+  },
+  fundingEscrow: true,
+};
+
+interface CachedIncidentResponse {
+  data: any[];
+  count: number;
+  timestamp: number;
+}
+
+let cachedIncidents: CachedIncidentResponse | null = null;
+const CACHE_TTL_MS = 6000;
+
+export const invalidateIncidentsCache = () => {
+  cachedIncidents = null;
+};
+
 export const listIncidents = async (req: AuthenticatedRequest, res: Response) => {
   const { status, waterPointId } = req.query;
-  let results = [...incidentDatabase];
 
-  if (status) {
-    results = results.filter((inc) => inc.status === status);
-  }
-  if (waterPointId) {
-    results = results.filter((inc) => inc.waterPointId === waterPointId);
+  // Ultra-fast path: serve in-memory response if query is unfiltered and fresh (<6s)
+  if (!status && !waterPointId && cachedIncidents && Date.now() - cachedIncidents.timestamp < CACHE_TTL_MS) {
+    return res.json({ data: cachedIncidents.data, count: cachedIncidents.count });
   }
 
-  return res.json({ data: results, count: results.length });
+  const whereClause: any = {};
+  if (status && typeof status === 'string') {
+    whereClause.status = status;
+  }
+  if (waterPointId && typeof waterPointId === 'string') {
+    whereClause.waterPointId = waterPointId;
+  }
+
+  const incidents = await prisma.incident.findMany({
+    where: whereClause,
+    include: incidentInclude,
+    orderBy: { createdAt: 'desc' },
+  });
+
+  const formatted = incidents.map(formatIncidentResponse);
+
+  if (!status && !waterPointId) {
+    cachedIncidents = {
+      data: formatted,
+      count: formatted.length,
+      timestamp: Date.now(),
+    };
+  }
+
+  return res.json({ data: formatted, count: formatted.length });
 };
 
 export const getIncidentById = async (req: AuthenticatedRequest, res: Response) => {
-  const { id } = req.params;
-  const incident = incidentDatabase.find((inc) => inc.id === id || inc.ticketNumber === id);
+  const id = String(req.params.id);
+  const incident = await prisma.incident.findFirst({
+    where: {
+      OR: [{ id }, { ticketNumber: id }],
+    },
+    include: incidentInclude,
+  });
+
   if (!incident) {
     return res.status(404).json({ error: `Incident not found with ID ${id}` });
   }
-  return res.json({ data: incident });
+
+  return res.json({ data: formatIncidentResponse(incident) });
 };
 
 export const reportIncident = async (req: AuthenticatedRequest, res: Response) => {
@@ -225,84 +104,130 @@ export const reportIncident = async (req: AuthenticatedRequest, res: Response) =
     return res.status(400).json({ error: 'Validation Error', details: parseResult.error.format() });
   }
 
-  const { waterPointId, waterPointCode, waterPointName, description, breakageCategory, evidenceMediaUrls } = parseResult.data;
+  const { waterPointId, description, breakageCategory, evidenceMediaUrls } = parseResult.data;
+  
+  // Verify water point exists by primary ID or public code
+  const waterPoint = await prisma.waterPoint.findFirst({
+    where: {
+      OR: [
+        { id: waterPointId },
+        { code: waterPointId },
+      ],
+    },
+  });
+  if (!waterPoint) {
+    return res.status(404).json({ error: `Water point with ID or Code '${waterPointId}' does not exist.` });
+  }
+
   const reporterId = req.user?.id || 'usr-citizen-01';
-  const reporterName = req.user?.email || 'Community Resident';
+  const reporterUser = await prisma.user.findUnique({ where: { id: reporterId } });
+  const reporterName = reporterUser?.fullName || reporterUser?.email || 'Community Resident';
 
-  const newIncident: StoredIncident = {
-    id: `inc-${Date.now()}`,
-    ticketNumber: `FURMA-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`,
-    waterPointId,
-    waterPointCode: waterPointCode || 'WP-UNKNOWN',
-    waterPointName: waterPointName || 'Community Water Point',
-    reporterId,
-    reporterName,
-    status: 'REPORTED',
-    description,
-    breakageCategory,
-    evidenceMediaUrls,
-    corroborations: [],
-    auditLog: [
-      {
-        action: 'REPORTED',
-        actor: reporterName,
-        timestamp: new Date().toISOString(),
-        details: `Incident reported: ${description}`,
+  const ticketNumber = `FURMA-${new Date().getFullYear()}-${Math.floor(100 + Math.random() * 900)}`;
+
+  const incident = await prisma.incident.create({
+    data: {
+      ticketNumber,
+      waterPointId: waterPoint.id,
+      reporterId,
+      status: 'REPORTED',
+      description,
+      breakageCategory,
+      evidenceMediaUrls: JSON.stringify(evidenceMediaUrls),
+      auditRecords: {
+        create: {
+          actorId: reporterId,
+          actorName: reporterName,
+          action: 'REPORTED',
+          details: `Incident reported: ${description}`,
+        },
       },
-    ],
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
+    },
+    include: incidentInclude,
+  });
 
-  incidentDatabase.unshift(newIncident);
-  return res.status(201).json({ message: 'Incident reported successfully', data: newIncident });
+  const formatted = formatIncidentResponse(incident);
+  invalidateIncidentsCache();
+  return res.status(201).json({ message: 'Incident reported successfully', data: formatted });
 };
 
 export const corroborateIncident = async (req: AuthenticatedRequest, res: Response) => {
-  const { id } = req.params;
-  const incident = incidentDatabase.find((inc) => inc.id === id || inc.ticketNumber === id);
+  const id = String(req.params.id);
+  const incident: any = await prisma.incident.findFirst({
+    where: { OR: [{ id }, { ticketNumber: id }] },
+    include: { corroborations: true },
+  });
+
   if (!incident) {
     return res.status(404).json({ error: `Incident not found with ID ${id}` });
   }
 
-  const userId = req.user?.id || `usr-cit-${Date.now()}`;
-  const userName = req.user?.email || 'Neighboring Resident';
+  const userId = req.user?.id || 'usr-citizen-02';
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  const userName = user?.fullName || user?.email || 'Neighboring Resident';
+
+  // Anti-collusion check: reporter cannot corroborate their own report
+  if (incident.reporterId && incident.reporterId === userId) {
+    return res.status(403).json({
+      error: 'Anti-Collusion Invariant Violation: Incident reporters cannot corroborate their own incident report.',
+    });
+  }
 
   // Prevent duplicate corroborations from the same user
-  const alreadyCorroborated = incident.corroborations.some((c) => c.userId === userId);
+  const alreadyCorroborated = incident.corroborations.some((c: any) => c.userId === userId);
   if (alreadyCorroborated) {
     return res.status(409).json({ error: 'You have already corroborated this incident report' });
   }
 
-  incident.corroborations.push({
-    userId,
-    userName,
-    notes: req.body.notes,
-    createdAt: new Date().toISOString(),
-  });
-
-  if (incident.status === 'REPORTED' && incident.corroborations.length >= 2) {
-    incident.status = 'CORROBORATING';
+  try {
+    await prisma.corroboration.create({
+      data: {
+        incidentId: incident.id,
+        userId,
+        notes: req.body.notes || null,
+      },
+    });
+  } catch (err: any) {
+    if (err.code === 'P2002') {
+      return res.status(409).json({ error: 'You have already corroborated this incident report' });
+    }
+    throw err;
   }
 
-  incident.auditLog.push({
-    action: 'CORROBORATED',
-    actor: userName,
-    timestamp: new Date().toISOString(),
+  const currentCount = incident.corroborations.length + 1;
+  let newStatus = incident.status;
+  if (incident.status === 'REPORTED' && currentCount >= 2) {
+    newStatus = 'CORROBORATING';
+    await prisma.incident.update({
+      where: { id: incident.id },
+      data: { status: newStatus },
+    });
+  }
+
+  await prisma.auditRecord.create({
+    data: {
+      incidentId: incident.id,
+      actorId: userId,
+      actorName: userName,
+      action: 'CORROBORATED',
+      details: req.body.notes || 'Community resident confirmed water is not flowing',
+    },
   });
 
-  incident.updatedAt = new Date().toISOString();
-
+  invalidateIncidentsCache();
   return res.json({
     message: 'Corroboration logged successfully',
-    corroborationCount: incident.corroborations.length,
-    status: incident.status,
+    corroborationCount: currentCount,
+    status: newStatus,
   });
 };
 
 export const acceptResponsibility = async (req: AuthenticatedRequest, res: Response) => {
-  const { id } = req.params;
-  const incident = incidentDatabase.find((inc) => inc.id === id || inc.ticketNumber === id);
+  const id = String(req.params.id);
+  const incident: any = await prisma.incident.findFirst({
+    where: { OR: [{ id }, { ticketNumber: id }] },
+  });
+
   if (!incident) {
     return res.status(404).json({ error: `Incident not found with ID ${id}` });
   }
@@ -314,26 +239,47 @@ export const acceptResponsibility = async (req: AuthenticatedRequest, res: Respo
     });
   }
 
-  const institutionId = req.user?.id || 'usr-institution-01';
+  let institutionId = 'org-ambo-water';
   const institutionName = req.body.institutionName || 'Ambo Water & Energy Bureau';
 
-  incident.institutionId = institutionId;
-  incident.institutionName = institutionName;
-  incident.status = 'ACCEPTED';
-  incident.auditLog.push({
-    action: 'ACCEPTED',
-    actor: institutionName,
-    timestamp: new Date().toISOString(),
-    details: 'Institution formally accepted responsibility for SLA & restoration.',
-  });
-  incident.updatedAt = new Date().toISOString();
+  if (req.user?.id) {
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (user?.organizationId) {
+      institutionId = user.organizationId;
+    }
+  }
 
-  return res.json({ message: 'Responsibility accepted by named institution', status: incident.status, data: incident });
+  const updated = await prisma.incident.update({
+    where: { id: incident.id },
+    data: {
+      institutionId,
+      status: 'ACCEPTED',
+      auditRecords: {
+        create: {
+          actorId: req.user?.id || 'usr-institution-01',
+          actorName: institutionName,
+          action: 'ACCEPTED',
+          details: 'Institution formally accepted responsibility for SLA & restoration.',
+        },
+      },
+    },
+    include: incidentInclude,
+  });
+
+  invalidateIncidentsCache();
+  return res.json({
+    message: 'Responsibility accepted by named institution',
+    status: updated.status,
+    data: formatIncidentResponse(updated),
+  });
 };
 
 export const assignTechnician = async (req: AuthenticatedRequest, res: Response) => {
-  const { id } = req.params;
-  const incident = incidentDatabase.find((inc) => inc.id === id || inc.ticketNumber === id);
+  const id = String(req.params.id);
+  const incident: any = await prisma.incident.findFirst({
+    where: { OR: [{ id }, { ticketNumber: id }] },
+  });
+
   if (!incident) {
     return res.status(404).json({ error: `Incident not found with ID ${id}` });
   }
@@ -350,63 +296,106 @@ export const assignTechnician = async (req: AuthenticatedRequest, res: Response)
   }
 
   const isReassignment = incident.status === 'DISPUTED';
-  incident.assignedTechId = technicianId;
-  incident.assignedTechName = technicianName || 'Certified Technician';
-  incident.status = 'ASSIGNED';
-  incident.auditLog.push({
-    action: isReassignment ? 'REASSIGNED' : 'ASSIGNED',
-    actor: incident.institutionName || 'Managing Institution',
-    timestamp: new Date().toISOString(),
-    details: isReassignment
-      ? `Re-assigned work order to technician ${incident.assignedTechName} following dispute`
-      : `Dispatched work order to technician ${incident.assignedTechName}`,
+  const updated = await prisma.incident.update({
+    where: { id: incident.id },
+    data: {
+      assignedTechId: technicianId,
+      status: 'ASSIGNED',
+      auditRecords: {
+        create: {
+          actorId: req.user?.id || 'usr-institution-01',
+          actorName: 'Managing Institution',
+          action: isReassignment ? 'REASSIGNED' : 'ASSIGNED',
+          details: isReassignment
+            ? `Re-assigned work order to technician ${technicianName || technicianId} following dispute`
+            : `Dispatched work order to technician ${technicianName || technicianId}`,
+        },
+      },
+    },
+    include: incidentInclude,
   });
-  incident.updatedAt = new Date().toISOString();
 
-  return res.json({ message: 'Technician successfully assigned', status: incident.status, data: incident });
+  invalidateIncidentsCache();
+  return res.json({
+    message: 'Technician successfully assigned',
+    status: updated.status,
+    data: formatIncidentResponse(updated),
+  });
 };
 
 export const disputeIncident = async (req: AuthenticatedRequest, res: Response) => {
-  const { id } = req.params;
-  const incident = incidentDatabase.find((inc) => inc.id === id || inc.ticketNumber === id);
+  const id = String(req.params.id);
+  const incident: any = await prisma.incident.findFirst({
+    where: { OR: [{ id }, { ticketNumber: id }] },
+    include: { verificationRecord: true },
+  });
+
   if (!incident) {
     return res.status(404).json({ error: `Incident not found with ID ${id}` });
   }
 
-  // Citizen or community can dispute if status is REPAIR_CLAIMED, VERIFIED, ASSIGNED, or already DISPUTED (corroborating failure)
-  if (incident.status !== 'REPAIR_CLAIMED' && incident.status !== 'VERIFIED' && incident.status !== 'ASSIGNED' && incident.status !== 'DISPUTED') {
+  if (
+    incident.status !== 'REPAIR_CLAIMED' &&
+    incident.status !== 'VERIFIED' &&
+    incident.status !== 'ASSIGNED' &&
+    incident.status !== 'DISPUTED'
+  ) {
     return res.status(400).json({
       error: `Invalid State Transition: Cannot dispute an incident in status ${incident.status}. Can only dispute active claims or ongoing disputes.`,
     });
   }
 
+  const actorId = req.user?.id || 'usr-citizen-01';
   const actorName = req.user?.email || 'Community Resident';
   const notes = req.body.notes || 'Community resident inspection: Water is NOT flowing on-site after claimed repair.';
+  const coords = req.body.coordinates || { lat: 8.9806, lng: 37.8532 };
 
-  incident.status = 'DISPUTED';
-  incident.verification = {
-    verifierId: req.user?.id || 'usr-citizen-dispute',
-    verifierName: actorName,
-    isRestored: false,
-    waterFlowVideoUrl: '',
-    flowRateLitersPerMin: 0,
-    verifierCoordinates: req.body.coordinates || { lat: 8.9806, lng: 37.8532 },
-    notes: `Community Dispute: ${notes}`,
-    verifiedAt: new Date().toISOString(),
-  };
+  // Upsert verification record with isRestored: false
+  if (incident.verificationRecord) {
+    await prisma.verificationRecord.update({
+      where: { incidentId: incident.id },
+      data: {
+        isRestored: false,
+        verificationNotes: `Community Dispute: ${notes}`,
+        verifierLatitude: coords.lat,
+        verifierLongitude: coords.lng,
+      },
+    });
+  } else {
+    await prisma.verificationRecord.create({
+      data: {
+        incidentId: incident.id,
+        verifierId: actorId,
+        isRestored: false,
+        waterFlowVideoUrl: '',
+        flowRateLitersPerMin: 0,
+        verifierLatitude: coords.lat,
+        verifierLongitude: coords.lng,
+        verificationNotes: `Community Dispute: ${notes}`,
+      },
+    });
+  }
 
-  incident.auditLog.push({
-    action: 'DISPUTED',
-    actor: actorName,
-    timestamp: new Date().toISOString(),
-    details: `Restoration DISPUTED: ${notes}. Escrow release locked; returned for re-work.`,
+  const updated = await prisma.incident.update({
+    where: { id: incident.id },
+    data: {
+      status: 'DISPUTED',
+      auditRecords: {
+        create: {
+          actorId,
+          actorName,
+          action: 'DISPUTED',
+          details: `Restoration DISPUTED: ${notes}. Escrow release locked; returned for re-work.`,
+        },
+      },
+    },
+    include: incidentInclude,
   });
 
-  incident.updatedAt = new Date().toISOString();
-
+  invalidateIncidentsCache();
   return res.json({
     message: 'Dispute recorded. Repair rejected: water is not flowing. Work order returned for re-work.',
-    status: incident.status,
-    data: incident,
+    status: updated.status,
+    data: formatIncidentResponse(updated),
   });
 };

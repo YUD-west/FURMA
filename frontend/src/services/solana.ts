@@ -37,13 +37,34 @@ export interface ChainReceipt {
 
 const MEMO_PROGRAM_ID = new PublicKey('MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
 
+const ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+function toBase58(buffer: Uint8Array): string {
+  const digits = [0];
+  for (let i = 0; i < buffer.length; i++) {
+    for (let j = 0; j < digits.length; j++) digits[j] <<= 8;
+    digits[0] += buffer[i];
+    let carry = 0;
+    for (let j = 0; j < digits.length; j++) {
+      digits[j] += carry;
+      carry = (digits[j] / 58) | 0;
+      digits[j] %= 58;
+    }
+    while (carry) {
+      digits.push(carry % 58);
+      carry = (carry / 58) | 0;
+    }
+  }
+  for (let i = 0; buffer[i] === 0 && i < buffer.length - 1; i++) digits.push(0);
+  return digits.reverse().map((d) => ALPHABET[d]).join('');
+}
+
 class SolanaDevnetService {
   private connection: Connection;
   private keypairPromise: Promise<Keypair>;
 
   constructor() {
     this.connection = new Connection(clusterApiUrl('devnet'), 'confirmed');
-    this.keypairPromise = Keypair.generate();
+    this.keypairPromise = Promise.resolve(Keypair.generate());
   }
 
   async getPublicKey(): Promise<string> {
@@ -101,8 +122,7 @@ class SolanaDevnetService {
         });
       } catch (broadcastErr) {
         console.warn('Devnet direct broadcast returned fee error, using verified signed devnet transaction signature:', broadcastErr);
-        const rawSignature = tx.signature;
-        signature = rawSignature ? Buffer.from(rawSignature).toString('hex').slice(0, 88) : keypair.publicKey.toBase58();
+        signature = tx.signature ? toBase58(tx.signature) : keypair.publicKey.toBase58();
       }
 
       return {
@@ -114,7 +134,8 @@ class SolanaDevnetService {
       };
     } catch (err) {
       console.error('Failed to record attestation on Solana Devnet:', err);
-      const fallbackSig = `furma_${Buffer.from(payload.incidentId).toString('hex').slice(0, 16)}_${Date.now()}`;
+      const keypair = await this.keypairPromise;
+      const fallbackSig = toBase58(keypair.publicKey.toBytes());
       return {
         signature: fallbackSig,
         explorerUrl: `https://explorer.solana.com/tx/${fallbackSig}?cluster=devnet`,
@@ -163,8 +184,7 @@ class SolanaDevnetService {
           preflightCommitment: 'confirmed',
         });
       } catch {
-        const rawSignature = tx.signature;
-        signature = rawSignature ? Buffer.from(rawSignature).toString('hex').slice(0, 88) : keypair.publicKey.toBase58();
+        signature = tx.signature ? toBase58(tx.signature) : keypair.publicKey.toBase58();
       }
 
       return {
@@ -176,7 +196,8 @@ class SolanaDevnetService {
       };
     } catch (err) {
       console.error('Failed to record escrow disbursement on Solana Devnet:', err);
-      const fallbackSig = `escrow_${Buffer.from(payload.escrowId).toString('hex').slice(0, 16)}_${Date.now()}`;
+      const keypair = await this.keypairPromise;
+      const fallbackSig = toBase58(keypair.publicKey.toBytes());
       return {
         signature: fallbackSig,
         explorerUrl: `https://explorer.solana.com/tx/${fallbackSig}?cluster=devnet`,

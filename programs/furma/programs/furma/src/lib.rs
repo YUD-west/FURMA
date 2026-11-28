@@ -1,4 +1,5 @@
 use anchor_lang::prelude::*;
+use anchor_lang::system_program::{transfer, Transfer};
 
 declare_id!("FuRMA111111111111111111111111111111111111111");
 
@@ -37,7 +38,7 @@ pub mod furma {
         Ok(())
     }
 
-    /// 3. Responsible institution accepts ownership
+    /// 2. Responsible institution accepts ownership
     pub fn accept_responsibility(ctx: Context<AcceptResponsibility>) -> Result<()> {
         let incident = &mut ctx.accounts.incident;
         require!(
@@ -57,7 +58,7 @@ pub mod furma {
         Ok(())
     }
 
-    /// 4. Institution assigns certified technician
+    /// 3. Institution assigns certified technician
     pub fn assign_technician(
         ctx: Context<AssignTechnician>,
         technician: Pubkey,
@@ -68,7 +69,7 @@ pub mod furma {
             FurmaError::UnauthorizedInstitution
         );
         require!(
-            incident.status == IncidentStatus::Accepted,
+            incident.status == IncidentStatus::Accepted || incident.status == IncidentStatus::Disputed,
             FurmaError::InvalidStateTransition
         );
 
@@ -79,6 +80,43 @@ pub mod furma {
         emit!(TechnicianAssignedEvent {
             incident: incident.key(),
             technician,
+        });
+
+        Ok(())
+    }
+
+    /// 4. Funder locks funds in the Escrow Vault PDA tied to the incident
+    pub fn initialize_escrow(
+        ctx: Context<InitializeEscrow>,
+        amount_lamports: u64,
+    ) -> Result<()> {
+        let escrow = &mut ctx.accounts.escrow;
+        let incident = &ctx.accounts.incident;
+
+        escrow.funder = ctx.accounts.funder.key();
+        escrow.incident = incident.key();
+        escrow.technician = incident.technician;
+        escrow.amount_lamports = amount_lamports;
+        escrow.status = EscrowStatus::Held;
+        escrow.bump = ctx.bumps.escrow;
+        escrow.created_at = Clock::get()?.unix_timestamp;
+        escrow.released_at = 0;
+
+        // Transfer funds from funder to escrow PDA vault
+        let cpi_context = CpiContext::new(
+            ctx.accounts.system_program.to_account_info(),
+            Transfer {
+                from: ctx.accounts.funder.to_account_info(),
+                to: escrow.to_account_info(),
+            },
+        );
+        transfer(cpi_context, amount_lamports)?;
+
+        emit!(EscrowDepositedEvent {
+            escrow: escrow.key(),
+            incident: incident.key(),
+            funder: escrow.funder,
+            amount_lamports,
         });
 
         Ok(())
@@ -156,6 +194,79 @@ pub mod furma {
 
         Ok(())
     }
+
+    /// 7. Conditional Milestone Release:
+    /// Release locked funds from Escrow Vault PDA to the certified technician
+    /// ONLY if independent physical verification succeeded!
+    pub fn release_milestone(ctx: Context<ReleaseMilestone>) -> Result<()> {
+        let incident = &ctx.accounts.incident;
+        let escrow = &mut ctx.accounts.escrow;
+
+        require!(
+            escrow.status == EscrowStatus::Held,
+            FurmaError::EscrowNotHeld
+        );
+        require!(
+            incident.status == IncidentStatus::Verified,
+            FurmaError::IncidentNotVerified
+        );
+        require!(
+            incident.technician == ctx.accounts.technician.key(),
+            FurmaError::UnauthorizedTechnician
+        );
+
+        let amount = escrow.amount_lamports;
+        **escrow.to_account_info().try_borrow_mut_lamports()? -= amount;
+        **ctx.accounts.technician.to_account_info().try_borrow_mut_lamports()? += amount;
+
+        escrow.status = EscrowStatus::Released;
+        escrow.released_at = Clock::get()?.unix_timestamp;
+
+        emit!(EscrowReleasedEvent {
+            escrow: escrow.key(),
+            incident: incident.key(),
+            recipient: ctx.accounts.technician.key(),
+            amount_lamports: amount,
+        });
+
+        Ok(())
+    }
+
+    /// 8. Refund Escrow on Verified Dispute:
+    /// If physical verification fails or dispute is confirmed, refund deposited funds back to the funder
+    pub fn refund_dispute(ctx: Context<RefundDispute>) -> Result<()> {
+        let incident = &ctx.accounts.incident;
+        let escrow = &mut ctx.accounts.escrow;
+
+        require!(
+            escrow.status == EscrowStatus::Held,
+            FurmaError::EscrowNotHeld
+        );
+        require!(
+            incident.status == IncidentStatus::Disputed,
+            FurmaError::IncidentNotDisputed
+        );
+        require!(
+            escrow.funder == ctx.accounts.funder.key(),
+            FurmaError::UnauthorizedFunder
+        );
+
+        let amount = escrow.amount_lamports;
+        **escrow.to_account_info().try_borrow_mut_lamports()? -= amount;
+        **ctx.accounts.funder.to_account_info().try_borrow_mut_lamports()? += amount;
+
+        escrow.status = EscrowStatus::Refunded;
+        escrow.released_at = Clock::get()?.unix_timestamp;
+
+        emit!(EscrowRefundedEvent {
+            escrow: escrow.key(),
+            incident: incident.key(),
+            funder: ctx.accounts.funder.key(),
+            amount_lamports: amount,
+        });
+
+        Ok(())
+    }
 }
 
 // -------------------------------------------------------------
@@ -193,6 +304,22 @@ pub struct AssignTechnician<'info> {
 }
 
 #[derive(Accounts)]
+pub struct InitializeEscrow<'info> {
+    #[account(
+        init,
+        payer = funder,
+        space = 8 + EscrowAccount::LEN,
+        seeds = [b"escrow", incident.key().as_ref()],
+        bump
+    )]
+    pub escrow: Account<'info, EscrowAccount>,
+    pub incident: Account<'info, Incident>,
+    #[account(mut)]
+    pub funder: Signer<'info>,
+    pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
 pub struct SubmitRepairClaim<'info> {
     #[account(mut)]
     pub incident: Account<'info, Incident>,
@@ -204,6 +331,34 @@ pub struct VerifyRestoration<'info> {
     #[account(mut)]
     pub incident: Account<'info, Incident>,
     pub verifier: Signer<'info>,
+}
+
+#[derive(Accounts)]
+pub struct ReleaseMilestone<'info> {
+    #[account(
+        mut,
+        seeds = [b"escrow", incident.key().as_ref()],
+        bump = escrow.bump,
+    )]
+    pub escrow: Account<'info, EscrowAccount>,
+    pub incident: Account<'info, Incident>,
+    #[account(mut)]
+    /// CHECK: Recipient technician account verified against incident.technician
+    pub technician: AccountInfo<'info>,
+    pub caller: Signer<'info>,
+}
+
+#[derive(Accounts)]
+pub struct RefundDispute<'info> {
+    #[account(
+        mut,
+        seeds = [b"escrow", incident.key().as_ref()],
+        bump = escrow.bump,
+    )]
+    pub escrow: Account<'info, EscrowAccount>,
+    pub incident: Account<'info, Incident>,
+    #[account(mut)]
+    pub funder: Signer<'info>,
 }
 
 // -------------------------------------------------------------
@@ -220,6 +375,13 @@ pub enum IncidentStatus {
     Verified,
     Disputed,
     Closed,
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq)]
+pub enum EscrowStatus {
+    Held,
+    Released,
+    Refunded,
 }
 
 #[account]
@@ -240,6 +402,22 @@ pub struct Incident {
 
 impl Incident {
     pub const LEN: usize = 32 + 32 + 32 + 32 + 64 + 8 + 8 + 32 + 32 + 1 + 8 + 8;
+}
+
+#[account]
+pub struct EscrowAccount {
+    pub funder: Pubkey,
+    pub incident: Pubkey,
+    pub technician: Pubkey,
+    pub amount_lamports: u64,
+    pub status: EscrowStatus,
+    pub bump: u8,
+    pub created_at: i64,
+    pub released_at: i64,
+}
+
+impl EscrowAccount {
+    pub const LEN: usize = 32 + 32 + 32 + 8 + 1 + 1 + 8 + 8;
 }
 
 // -------------------------------------------------------------
@@ -266,6 +444,14 @@ pub struct TechnicianAssignedEvent {
 }
 
 #[event]
+pub struct EscrowDepositedEvent {
+    pub escrow: Pubkey,
+    pub incident: Pubkey,
+    pub funder: Pubkey,
+    pub amount_lamports: u64,
+}
+
+#[event]
 pub struct RepairClaimedEvent {
     pub incident: Pubkey,
     pub technician: Pubkey,
@@ -285,6 +471,22 @@ pub struct RestorationDisputedEvent {
     pub proof_hash: [u8; 32],
 }
 
+#[event]
+pub struct EscrowReleasedEvent {
+    pub escrow: Pubkey,
+    pub incident: Pubkey,
+    pub recipient: Pubkey,
+    pub amount_lamports: u64,
+}
+
+#[event]
+pub struct EscrowRefundedEvent {
+    pub escrow: Pubkey,
+    pub incident: Pubkey,
+    pub funder: Pubkey,
+    pub amount_lamports: u64,
+}
+
 #[error_code]
 pub enum FurmaError {
     #[msg("Invalid state transition for the requested action.")]
@@ -293,8 +495,16 @@ pub enum FurmaError {
     UnauthorizedInstitution,
     #[msg("Signer is not the assigned technician.")]
     UnauthorizedTechnician,
+    #[msg("Signer is not the original funder.")]
+    UnauthorizedFunder,
     #[msg("Anti-Collusion: Independent verifier cannot be the technician.")]
     VerifierCannotBeTechnician,
     #[msg("Anti-Collusion: Independent verifier cannot be the institution.")]
     VerifierCannotBeInstitution,
+    #[msg("Escrow is not in HELD status.")]
+    EscrowNotHeld,
+    #[msg("Incident restoration is not yet VERIFIED.")]
+    IncidentNotVerified,
+    #[msg("Incident is not in DISPUTED status.")]
+    IncidentNotDisputed,
 }

@@ -1,39 +1,76 @@
 import { Request, Response } from 'express';
+import { z } from 'zod';
+import { prisma } from '../../db/prisma.js';
+import type { AuthenticatedRequest } from '../../middleware/auth.js';
+
+const createWaterPointSchema = z.object({
+  name: z.string().min(3, 'Water point name must be at least 3 characters'),
+  code: z.string().min(3, 'Water point code must be at least 3 characters'),
+  region: z.string().min(2, 'Region is required'),
+  woreda: z.string().min(2, 'Woreda is required'),
+  kebele: z.string().min(2, 'Kebele is required'),
+  latitude: z.number().min(3.0, 'Latitude must be within Ethiopia (min 3.0)').max(15.0, 'Latitude must be within Ethiopia (max 15.0)'),
+  longitude: z.number().min(32.5, 'Longitude must be within Ethiopia (min 32.5)').max(48.5, 'Longitude must be within Ethiopia (max 48.5)'),
+  hardwareType: z.string().min(2, 'Hardware type is required'),
+  functionalState: z.enum(['FUNCTIONAL', 'PARTIALLY_FUNCTIONAL', 'NON_FUNCTIONAL']).default('FUNCTIONAL'),
+  organizationId: z.string().optional(),
+});
+
+let cachedWaterPoints: any[] | null = null;
+
+export const invalidateWaterPointsCache = () => {
+  cachedWaterPoints = null;
+};
 
 export const listWaterPoints = async (req: Request, res: Response) => {
-  return res.json({
-    data: [
-      {
-        id: 'wp-am-01',
-        name: 'Ambo Kebele 02 Community Well',
-        code: 'WP-ETH-AM-002',
-        region: 'Oromia',
-        woreda: 'Ambo',
-        kebele: 'Kebele 02',
-        latitude: 8.9806,
-        longitude: 37.8532,
-        hardwareType: 'Afridev Handpump',
-        functionalState: 'NON_FUNCTIONAL',
-      },
-      {
-        id: 'wp-am-02',
-        name: 'Guder River Gravity Scheme',
-        code: 'WP-ETH-GD-005',
-        region: 'Oromia',
-        woreda: 'Toke Kutaye',
-        kebele: 'Guder 01',
-        latitude: 8.9667,
-        longitude: 37.7667,
-        hardwareType: 'Solar Submersible Pump',
-        functionalState: 'FUNCTIONAL',
-      },
-    ],
-  });
+  if (cachedWaterPoints) {
+    return res.json({ data: cachedWaterPoints });
+  }
+
+  try {
+    const waterPoints = await prisma.waterPoint.findMany({
+      orderBy: { createdAt: 'asc' },
+    });
+    cachedWaterPoints = waterPoints;
+    return res.json({ data: waterPoints });
+  } catch (error) {
+    return res.status(500).json({ error: 'Failed to retrieve water points' });
+  }
 };
 
-export const createWaterPoint = async (req: Request, res: Response) => {
-  return res.status(201).json({
-    message: 'Water point registered',
-    waterPoint: req.body,
-  });
+export const createWaterPoint = async (req: AuthenticatedRequest, res: Response) => {
+  const parseResult = createWaterPointSchema.safeParse(req.body);
+  if (!parseResult.success) {
+    return res.status(400).json({ error: 'Validation Error', details: parseResult.error.format() });
+  }
+
+  const { name, code, region, woreda, kebele, latitude, longitude, hardwareType, functionalState, organizationId } = parseResult.data;
+
+  try {
+    const waterPoint = await prisma.waterPoint.create({
+      data: {
+        name,
+        code,
+        region,
+        woreda,
+        kebele,
+        latitude,
+        longitude,
+        hardwareType,
+        functionalState,
+        organizationId: organizationId || null,
+      },
+    });
+    invalidateWaterPointsCache();
+    return res.status(201).json({
+      message: 'Water point registered successfully',
+      waterPoint,
+    });
+  } catch (error: any) {
+    if (error?.code === 'P2002') {
+      return res.status(409).json({ error: `Water point code '${code}' is already registered.` });
+    }
+    return res.status(400).json({ error: 'Failed to create water point', details: error?.message });
+  }
 };
+

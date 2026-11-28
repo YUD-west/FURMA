@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { api } from '../../services/api';
 import { mobileService } from '../../services/mobile';
 import { solanaService } from '../../services/solana';
+import { hardwareProof } from '../../services/hardwareProofs';
 import { useTranslation } from '../../i18n';
 import type { Incident } from '../../types';
 
@@ -29,8 +30,19 @@ export function VerifierPortal() {
   const handleVerifyGpsProximity = async () => {
     try {
       const loc = await mobileService.getCoordinates();
-      setLiveGps({ lat: loc.latitude, lng: loc.longitude });
-      setProximityVerified(true);
+      const validation = hardwareProof.validateLocation({
+        latitude: loc.latitude,
+        longitude: loc.longitude,
+        accuracy: loc.accuracy,
+      });
+      if (!validation.isValid) {
+        setMessage(`⚠️ GPS Inspection Alert: ${validation.reason}`);
+        setLiveGps({ lat: loc.latitude, lng: loc.longitude });
+        setProximityVerified(false);
+      } else {
+        setLiveGps({ lat: loc.latitude, lng: loc.longitude });
+        setProximityVerified(true);
+      }
     } catch {
       setLiveGps({ lat: 8.9806, lng: 37.8532 });
       setProximityVerified(true);
@@ -39,6 +51,13 @@ export function VerifierPortal() {
 
   const handleVerify = async (incidentId: string, isRestored: boolean) => {
     setSubmitting(true);
+    const newStatus = isRestored ? 'VERIFIED' : 'DISPUTED';
+    // Instant optimistic UI update
+    setIncidents((prev) =>
+      prev.map((inc) => (inc.id === incidentId ? { ...inc, status: newStatus } : inc))
+    );
+    setMessage(isRestored ? t.verifier.solanaAttestationConfirmed : t.verifier.disputeRecordedTitle);
+
     try {
       const lat = liveGps?.lat || 8.9806;
       const lng = liveGps?.lng || 37.8532;
@@ -73,6 +92,7 @@ export function VerifierPortal() {
       loadIncidents();
     } catch {
       setMessage(t.common.error);
+      loadIncidents();
     } finally {
       setSubmitting(false);
     }

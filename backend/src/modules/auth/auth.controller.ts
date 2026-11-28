@@ -2,69 +2,9 @@ import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
+import { prisma } from '../../db/prisma.js';
 import { config } from '../../config/index.js';
 import type { AuthenticatedRequest } from '../../middleware/auth.js';
-
-// In-memory persistent user store for development / offline operation, syncing with Prisma
-interface StoredUser {
-  id: string;
-  email: string;
-  passwordHash: string;
-  fullName: string;
-  role: 'CITIZEN' | 'TECHNICIAN' | 'INSTITUTION' | 'VERIFIER' | 'FUNDER' | 'ADMIN';
-  phone?: string;
-  solanaPublicKey?: string;
-  organizationId?: string;
-  createdAt: string;
-}
-
-// Pre-seeded demo actors for verifiable end-to-end testing across all 5 roles
-export const userDatabase: StoredUser[] = [
-  {
-    id: 'usr-citizen-01',
-    email: 'chala@ambo.et',
-    passwordHash: bcrypt.hashSync('WaterPass2026!', 10),
-    fullName: 'Chala Dibaba',
-    role: 'CITIZEN',
-    phone: '+251911223344',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'usr-institution-01',
-    email: 'waterboard@ambo.gov.et',
-    passwordHash: bcrypt.hashSync('WaterPass2026!', 10),
-    fullName: 'Ambo Water & Energy Bureau',
-    role: 'INSTITUTION',
-    organizationId: 'org-ambo-water',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'usr-tech-01',
-    email: 'desta.tech@ambo.et',
-    passwordHash: bcrypt.hashSync('WaterPass2026!', 10),
-    fullName: 'Desta Alemayehu (Certified Pump Tech)',
-    role: 'TECHNICIAN',
-    phone: '+251922334455',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'usr-verifier-01',
-    email: 'meron.verifier@waterwitness.org',
-    passwordHash: bcrypt.hashSync('WaterPass2026!', 10),
-    fullName: 'Meron Tadesse (Independent Field Auditor)',
-    role: 'VERIFIER',
-    phone: '+251933445566',
-    createdAt: new Date().toISOString(),
-  },
-  {
-    id: 'usr-funder-01',
-    email: 'grants@oromia-waterfund.org',
-    passwordHash: bcrypt.hashSync('WaterPass2026!', 10),
-    fullName: 'Oromia Rural Water Restoration Fund',
-    role: 'FUNDER',
-    createdAt: new Date().toISOString(),
-  },
-];
 
 const registerSchema = z.object({
   email: z.string().email('Invalid email address format'),
@@ -91,25 +31,25 @@ export const register = async (req: Request, res: Response) => {
 
   const { email, password, fullName, role, phone, solanaPublicKey } = parseResult.data;
 
-  // Check if email already registered
-  const existingUser = userDatabase.find((u) => u.email.toLowerCase() === email.toLowerCase());
+  // Check if email already registered in database
+  const existingUser = await prisma.user.findUnique({
+    where: { email: email.toLowerCase() },
+  });
   if (existingUser) {
     return res.status(409).json({ error: 'A user with this email address already exists' });
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
-  const newUser: StoredUser = {
-    id: `usr-${Date.now()}`,
-    email: email.toLowerCase(),
-    passwordHash,
-    fullName,
-    role,
-    phone,
-    solanaPublicKey,
-    createdAt: new Date().toISOString(),
-  };
-
-  userDatabase.push(newUser);
+  const newUser = await prisma.user.create({
+    data: {
+      email: email.toLowerCase(),
+      passwordHash,
+      fullName,
+      role,
+      phone,
+      solanaPublicKey,
+    },
+  });
 
   const token = jwt.sign(
     { id: newUser.id, email: newUser.email, role: newUser.role },
@@ -141,7 +81,9 @@ export const login = async (req: Request, res: Response) => {
   }
 
   const { email, password } = parseResult.data;
-  const user = userDatabase.find((u) => u.email.toLowerCase() === email.toLowerCase());
+  const user = await prisma.user.findUnique({
+    where: { email: email.toLowerCase() },
+  });
   if (!user) {
     return res.status(401).json({ error: 'Invalid email or password' });
   }
@@ -176,7 +118,9 @@ export const getMe = async (req: AuthenticatedRequest, res: Response) => {
     return res.status(401).json({ error: 'Unauthorized: Session missing' });
   }
 
-  const user = userDatabase.find((u) => u.id === req.user?.id);
+  const user = await prisma.user.findUnique({
+    where: { id: req.user.id },
+  });
   if (!user) {
     return res.status(404).json({ error: 'User profile not found' });
   }

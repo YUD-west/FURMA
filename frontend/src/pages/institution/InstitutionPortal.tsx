@@ -19,23 +19,41 @@ export function InstitutionPortal() {
   }, []);
 
   const handleAccept = async (incidentId: string) => {
+    // Instant optimistic UI update
+    setIncidents((prev) =>
+      prev.map((inc) => (inc.id === incidentId ? { ...inc, status: 'ACCEPTED', institutionName: 'Ambo Water & Energy Bureau' } : inc))
+    );
+    setMessage(t.institution.acceptedMessage);
+
     try {
       const res = await api.acceptResponsibility(incidentId, 'Ambo Water & Energy Bureau');
       setMessage(res.message || t.institution.acceptedMessage);
       loadIncidents();
     } catch {
       setMessage(t.common.error);
+      loadIncidents();
     }
   };
 
   const handleAssign = async (incidentId: string) => {
+    const assignedName = techName || (selectedTech === 'usr-tech-02' ? t.institution.techOption2 : t.institution.techOption1);
+    // Instant optimistic UI update
+    setIncidents((prev) =>
+      prev.map((inc) =>
+        inc.id === incidentId
+          ? { ...inc, status: 'ASSIGNED', assignedTechId: selectedTech, assignedTechName: assignedName }
+          : inc
+      )
+    );
+    setMessage(t.institution.dispatchedMessage);
+
     try {
-      const assignedName = techName || (selectedTech === 'usr-tech-02' ? t.institution.techOption2 : t.institution.techOption1);
       const res = await api.assignTechnician(incidentId, selectedTech, assignedName);
       setMessage(res.message || t.institution.dispatchedMessage);
       loadIncidents();
     } catch {
       setMessage(t.common.error);
+      loadIncidents();
     }
   };
 

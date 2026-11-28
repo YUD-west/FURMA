@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation, type Language } from '../i18n';
 import { useTheme } from '../theme';
+import { offlineQueue } from '../services/offlineQueue';
 
 interface MainLayoutProps {
   currentView: string;
@@ -11,8 +12,18 @@ interface MainLayoutProps {
 export function MainLayout({ currentView, onSelectView, children }: MainLayoutProps) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isOnline, setIsOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
+  const [offlineCount, setOfflineCount] = useState(0);
   const { t, language, setLanguage, supportedLanguages, isRtl } = useTranslation();
   const { theme, resolvedTheme, toggleTheme } = useTheme();
+
+  useEffect(() => {
+    const unsubscribe = offlineQueue.subscribe((count, online) => {
+      setOfflineCount(count);
+      setIsOnline(online);
+    });
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -219,6 +230,54 @@ export function MainLayout({ currentView, onSelectView, children }: MainLayoutPr
           </nav>
         </div>
       </header>
+
+      {/* Visible Offline & Background Synchronization Status Banner */}
+      {(!isOnline || offlineCount > 0) && (
+        <aside
+          role="status"
+          aria-live="polite"
+          style={{
+            position: 'sticky',
+            top: '56px',
+            zIndex: 40,
+            background: !isOnline ? 'var(--ochre)' : 'var(--water)',
+            color: '#1a1712',
+            padding: '8px 16px',
+            fontSize: '0.85rem',
+            fontWeight: 600,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            boxShadow: '0 2px 8px rgba(0,0,0,0.25)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span>{!isOnline ? '📡' : '🔄'}</span>
+            <span>
+              {!isOnline
+                ? `Offline Mode: Operating from local device cache (${offlineCount} action${offlineCount === 1 ? '' : 's'} queued)`
+                : `Network restored: ${offlineCount} queued action${offlineCount === 1 ? '' : 's'} ready for synchronization`}
+            </span>
+          </div>
+          {isOnline && offlineCount > 0 && (
+            <button
+              onClick={() => offlineQueue.syncQueue()}
+              style={{
+                background: '#1a1712',
+                border: 'none',
+                color: '#efe8d6',
+                padding: '4px 12px',
+                borderRadius: '2px',
+                cursor: 'pointer',
+                fontSize: '0.8rem',
+                fontWeight: 600,
+              }}
+            >
+              Sync Now
+            </button>
+          )}
+        </aside>
+      )}
 
       {/* Mobile Drawer Backdrop */}
       {menuOpen && (

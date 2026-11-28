@@ -1,45 +1,10 @@
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
 generator client {
   provider = "prisma-client-js"
-}
-
-enum Role {
-  CITIZEN
-  TECHNICIAN
-  INSTITUTION
-  VERIFIER
-  FUNDER
-  ADMIN
-}
-
-enum IncidentStatus {
-  REPORTED
-  CORROBORATED
-  ACCEPTED
-  ASSIGNED
-  REPAIR_CLAIMED
-  VERIFIED
-  DISPUTED
-  CLOSED
-}
-
-enum EscrowStatus {
-  HELD
-  RELEASED
-  REFUNDED
-}
-
-enum EvidenceType {
-  CITIZEN_PHOTO
-  TECHNICIAN_BEFORE_REPAIR
-  TECHNICIAN_AFTER_REPAIR
-  PARTS_RECEIPT
-  VERIFIER_FLOW_VIDEO
-  GPS_LOG
 }
 
 model User {
@@ -48,7 +13,7 @@ model User {
   passwordHash      String
   fullName          String
   phone             String?
-  role              Role                 @default(CITIZEN)
+  role              String               @default("CITIZEN") // CITIZEN, TECHNICIAN, INSTITUTION, VERIFIER, FUNDER, ADMIN
   solanaPublicKey   String?
   organizationId    String?
   organization      Organization?        @relation(fields: [organizationId], references: [id])
@@ -61,6 +26,8 @@ model User {
   auditActions      AuditRecord[]
   createdAt         DateTime             @default(now())
   updatedAt         DateTime             @updatedAt
+
+  @@index([role])
 }
 
 model Organization {
@@ -77,21 +44,24 @@ model Organization {
 }
 
 model WaterPoint {
-  id              String       @id @default(uuid())
+  id              String        @id @default(uuid())
   name            String
-  code            String       @unique
+  code            String        @unique
   region          String
   woreda          String
   kebele          String
   latitude        Float
   longitude       Float
-  hardwareType    String       // Afridev handpump, solar submersible, gravity flow
-  functionalState String       @default("FUNCTIONAL") // FUNCTIONAL, NON_FUNCTIONAL, PARTIAL
-  organizationId  String
-  organization    Organization @relation(fields: [organizationId], references: [id])
+  hardwareType    String        // Afridev handpump, solar submersible, gravity flow
+  functionalState String        @default("FUNCTIONAL") // FUNCTIONAL, NON_FUNCTIONAL, PARTIAL
+  organizationId  String?
+  organization    Organization? @relation(fields: [organizationId], references: [id])
   incidents       Incident[]
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([functionalState])
+  @@index([region, woreda])
 }
 
 model Incident {
@@ -105,10 +75,11 @@ model Incident {
   institution        Organization?       @relation(fields: [institutionId], references: [id])
   assignedTechId     String?
   assignedTech       User?               @relation("AssignedTechnician", fields: [assignedTechId], references: [id])
-  status             IncidentStatus      @default(REPORTED)
+  status             String              @default("REPORTED") // REPORTED, CORROBORATING, ACCEPTED, ASSIGNED, REPAIR_CLAIMED, UNDER_VERIFICATION, VERIFIED, DISPUTED, CLOSED
   description        String
-  breakageCategory   String              // PUMP_FAILURE, PIPE_LEAK, CONTAMINATION, ELECTRICAL
-  onChainPda         String?             // Solana Incident PDA address
+  breakageCategory   String              @default("PUMP_FAILURE")
+  evidenceMediaUrls  String              @default("[]") // JSON string array
+  onChainPda         String?
   evidenceFiles      EvidenceMetadata[]
   corroborations     Corroboration[]
   repairRecord       RepairRecord?
@@ -117,6 +88,13 @@ model Incident {
   auditRecords       AuditRecord[]
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
+
+  @@index([status])
+  @@index([waterPointId])
+  @@index([createdAt])
+  @@index([assignedTechId])
+  @@index([reporterId])
+  @@index([status, createdAt])
 }
 
 model Corroboration {
@@ -138,7 +116,8 @@ model RepairRecord {
   technicianId       String
   technician         User     @relation(fields: [technicianId], references: [id])
   workDescription    String
-  partsReplaced      String   // JSON serialized array
+  partsReplaced      String   // JSON serialized array of strings
+  evidenceMediaUrls  String   @default("[]") // JSON string array
   evidenceHashSha256 String
   completedAt        DateTime @default(now())
 }
@@ -154,50 +133,53 @@ model VerificationRecord {
   flowRateLitersPerMin Float?
   verifierLatitude     Float
   verifierLongitude    Float
-  distanceMeters       Float
   verificationNotes    String?
   solanaTxSignature    String?
   verifiedAt           DateTime @default(now())
 }
 
 model EvidenceMetadata {
-  id           String       @id @default(uuid())
+  id           String   @id @default(uuid())
   incidentId   String
-  incident     Incident     @relation(fields: [incidentId], references: [id])
+  incident     Incident @relation(fields: [incidentId], references: [id])
   uploaderId   String
-  uploader     User         @relation(fields: [uploaderId], references: [id])
-  evidenceType EvidenceType
-  storageUrl   String       // S3/R2 object storage key/URL
+  uploader     User     @relation(fields: [uploaderId], references: [id])
+  evidenceType String
+  storageUrl   String
   fileName     String
   mimeType     String
-  sizeBytes    BigInt
+  sizeBytes    Int
   sha256Hash   String
-  createdAt    DateTime     @default(now())
+  createdAt    DateTime @default(now())
 }
 
 model FundingEscrow {
-  id                 String       @id @default(uuid())
-  incidentId         String       @unique
-  incident           Incident     @relation(fields: [incidentId], references: [id])
+  id                 String   @id @default(uuid())
+  incidentId         String   @unique
+  incident           Incident @relation(fields: [incidentId], references: [id])
   funderName         String
   funderPublicKey    String?
-  amountLamports     BigInt
-  status             EscrowStatus @default(HELD)
-  conditionsMet      Boolean      @default(false)
+  amountSol          Float    @default(0)
+  status             String   @default("HELD") // HELD, RELEASED, REFUNDED
+  conditionsMet      Boolean  @default(false)
   releaseTxSignature String?
-  createdAt          DateTime     @default(now())
-  updatedAt          DateTime     @updatedAt
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([status])
 }
 
 model AuditRecord {
-  id            String   @id @default(uuid())
+  id            String    @id @default(uuid())
   incidentId    String?
   incident      Incident? @relation(fields: [incidentId], references: [id])
   actorId       String?
-  actor         User?    @relation(fields: [actorId], references: [id])
-  action        String   // REPORT_SUBMITTED, RESPONSIBILITY_ACCEPTED, TECH_ASSIGNED, REPAIR_CLAIMED, RESTORATION_VERIFIED, ESCROW_RELEASED
+  actor         User?     @relation(fields: [actorId], references: [id])
+  actorName     String?
+  action        String
   previousState String?
   newState      String?
-  metadataJson  String?  // Additional context, IP, Solana block/slot
-  createdAt     DateTime @default(now())
+  details       String?
+  metadataJson  String?
+  createdAt     DateTime  @default(now())
 }

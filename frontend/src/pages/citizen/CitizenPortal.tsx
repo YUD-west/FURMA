@@ -3,6 +3,7 @@ import { WaterPointsMap } from '../../components/WaterPointsMap';
 import { PublicTimeline } from '../../components/PublicTimeline';
 import { api } from '../../services/api';
 import { mobileService } from '../../services/mobile';
+import { hardwareProof } from '../../services/hardwareProofs';
 import { useTranslation } from '../../i18n';
 import type { Incident } from '../../types';
 
@@ -39,8 +40,17 @@ export function CitizenPortal() {
     setGpsStatus(t.citizen.gpsAcquiring);
     try {
       const loc = await mobileService.getCoordinates();
-      setCoords({ lat: loc.latitude, lng: loc.longitude });
-      setGpsStatus(`✓ ${loc.latitude.toFixed(4)}° N, ${loc.longitude.toFixed(4)}° E (±${loc.accuracy || 5}m)`);
+      const validation = hardwareProof.validateLocation({
+        latitude: loc.latitude,
+        longitude: loc.longitude,
+        accuracy: loc.accuracy,
+      });
+      if (!validation.isValid) {
+        setGpsStatus(`⚠️ ${validation.reason}`);
+      } else {
+        setCoords({ lat: loc.latitude, lng: loc.longitude });
+        setGpsStatus(`✓ ${loc.latitude.toFixed(4)}° N, ${loc.longitude.toFixed(4)}° E (±${loc.accuracy || 5}m)`);
+      }
     } catch {
       setCoords({ lat: 8.9806, lng: 37.8532 });
       setGpsStatus(`✓ 8.9806° N, 37.8532° E (Ambo Kebele 02)`);
@@ -62,10 +72,36 @@ export function CitizenPortal() {
 
     const compiledDescription = citizenMeta ? `${finalDescription} [${citizenMeta}]` : finalDescription;
 
+    const targetWaterPoint = code.trim() || 'WP-ETH-AM-002';
+    const optimisticTicket = `AMB-${Math.floor(1000 + Math.random() * 9000)}`;
+    const tempId = `temp-${Date.now()}`;
+    const optimisticIncident: Incident = {
+      id: tempId,
+      ticketNumber: optimisticTicket,
+      waterPointId: targetWaterPoint,
+      waterPointCode: targetWaterPoint,
+      waterPointName: kebele ? `${kebele} Community Water Point` : 'Ambo Kebele 02 Community Well',
+      reporterId: 'usr-cit-01',
+      reporterName: fullName || 'Local Citizen',
+      status: 'REPORTED',
+      description: compiledDescription,
+      breakageCategory: category,
+      evidenceMediaUrls: [capturedPhotoName ? `/uploads/${capturedPhotoName}` : '/assets/evidence/broken-handle.jpg'],
+      corroborations: [],
+      auditLog: [{ action: 'REPORTED', actor: fullName || 'Local Citizen', timestamp: new Date().toISOString() }],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    // Instant optimistic UI update
+    setIncidents((prev) => [optimisticIncident, ...prev]);
+    setDescription('');
+    setMessage(t.common.success);
+
     try {
       const res = await api.reportIncident({
-        waterPointId: 'wp-am-01',
-        waterPointCode: code,
+        waterPointId: targetWaterPoint,
+        waterPointCode: targetWaterPoint,
         waterPointName: kebele ? `${kebele} Community Water Point` : 'Ambo Kebele 02 Community Well',
         description: compiledDescription,
         breakageCategory: category,
@@ -73,8 +109,9 @@ export function CitizenPortal() {
       });
       setMessage(res.message || t.common.success);
       loadIncidents();
-      setDescription('');
     } catch {
+      // Revert optimistic insertion if failed
+      setIncidents((prev) => prev.filter((i) => i.id !== tempId));
       setMessage(t.common.error);
     } finally {
       setSubmitting(false);
@@ -82,12 +119,36 @@ export function CitizenPortal() {
   };
 
   const handleCorroborate = async (incidentId: string) => {
+    // Instant optimistic UI update
+    setIncidents((prev) =>
+      prev.map((inc) => {
+        if (inc.id === incidentId) {
+          const newCorrob = {
+            userId: 'usr-cit-01',
+            userName: 'You (Verified Citizen)',
+            notes: 'Resident verified lack of water on-site.',
+            createdAt: new Date().toISOString(),
+          };
+          const updatedCorrobs = [...(inc.corroborations || []), newCorrob];
+          const newStatus = inc.status === 'REPORTED' && updatedCorrobs.length >= 3 ? 'CORROBORATING' : inc.status;
+          return {
+            ...inc,
+            status: newStatus,
+            corroborations: updatedCorrobs,
+          };
+        }
+        return inc;
+      })
+    );
+    setMessage(t.citizen.corroborationLoggedMessage);
+
     try {
       const res = await api.corroborateIncident(incidentId, 'Resident verified lack of water on-site.');
       setMessage(res.message || t.citizen.corroborationLoggedMessage);
       loadIncidents();
     } catch {
       setMessage(t.citizen.corroborationLoggedMessage);
+      loadIncidents();
     }
   };
 
@@ -99,14 +160,23 @@ export function CitizenPortal() {
   const handleConfirmDisputeModal = async () => {
     if (!disputeModalId) return;
     setDisputeSubmitting(true);
+    const targetId = disputeModalId;
     const userReason = disputeInputReason.trim() || t.citizen.repairRejectedTitle;
+
+    // Instant optimistic UI update
+    setIncidents((prev) =>
+      prev.map((inc) => (inc.id === targetId ? { ...inc, status: 'DISPUTED' } : inc))
+    );
+    setDisputeModalId(null);
+    setMessage(t.citizen.disputeLoggedMessage);
+
     try {
-      const res = await api.disputeIncident(disputeModalId, userReason, coords || undefined);
+      const res = await api.disputeIncident(targetId, userReason, coords || undefined);
       setMessage(res.message || t.citizen.disputeLoggedMessage);
       loadIncidents();
-      setDisputeModalId(null);
     } catch {
       setMessage(t.common.error);
+      loadIncidents();
     } finally {
       setDisputeSubmitting(false);
     }

@@ -1,13 +1,36 @@
-import { useState } from 'react';
+import { useState, Suspense, lazy } from 'react';
 import { MainLayout } from './layouts/MainLayout';
 import { LandingPage } from './pages/public/LandingPage';
-import { CitizenPortal } from './pages/citizen/CitizenPortal';
-import { InstitutionPortal } from './pages/institution/InstitutionPortal';
-import { TechnicianPortal } from './pages/technician/TechnicianPortal';
-import { VerifierPortal } from './pages/verifier/VerifierPortal';
-import { FunderPortal } from './pages/funder/FunderPortal';
-import { SettingsPortal } from './pages/settings/SettingsPortal';
-import { EthiopiaInteractiveMap } from './components/EthiopiaMap/EthiopiaInteractiveMap';
+
+// Lazy-loaded routes for code splitting and instant initial bundle delivery
+const CitizenPortal = lazy(() => import('./pages/citizen/CitizenPortal').then((m) => ({ default: m.CitizenPortal })));
+const InstitutionPortal = lazy(() => import('./pages/institution/InstitutionPortal').then((m) => ({ default: m.InstitutionPortal })));
+const TechnicianPortal = lazy(() => import('./pages/technician/TechnicianPortal').then((m) => ({ default: m.TechnicianPortal })));
+const VerifierPortal = lazy(() => import('./pages/verifier/VerifierPortal').then((m) => ({ default: m.VerifierPortal })));
+const FunderPortal = lazy(() => import('./pages/funder/FunderPortal').then((m) => ({ default: m.FunderPortal })));
+const SettingsPortal = lazy(() => import('./pages/settings/SettingsPortal').then((m) => ({ default: m.SettingsPortal })));
+const EthiopiaInteractiveMap = lazy(() => import('./components/EthiopiaMap/EthiopiaInteractiveMap').then((m) => ({ default: m.EthiopiaInteractiveMap })));
+
+function PortalLoadingFallback() {
+  return (
+    <div className="wrap" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '320px' }}>
+      <div style={{ textAlign: 'center' }}>
+        <div
+          style={{
+            width: '32px',
+            height: '32px',
+            border: '2px solid var(--clay)',
+            borderTopColor: 'var(--water)',
+            borderRadius: '50%',
+            animation: 'spin 0.8s linear infinite',
+            margin: '0 auto 14px',
+          }}
+        />
+        <p className="muted" style={{ fontSize: '.85rem' }}>Connecting to verification node...</p>
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
   const [currentView, setCurrentView] = useState<string>('public');
@@ -16,22 +39,48 @@ export default function App() {
     switch (currentView) {
       case 'map':
         return (
-          <div className="wrap">
-            <EthiopiaInteractiveMap height="clamp(380px, 60vh, 700px)" />
-          </div>
+          <Suspense fallback={<PortalLoadingFallback />}>
+            <div className="wrap">
+              <EthiopiaInteractiveMap height="clamp(380px, 60vh, 700px)" />
+            </div>
+          </Suspense>
         );
       case 'citizen':
-        return <CitizenPortal />;
+        return (
+          <Suspense fallback={<PortalLoadingFallback />}>
+            <CitizenPortal />
+          </Suspense>
+        );
       case 'institution':
-        return <InstitutionPortal />;
+        return (
+          <Suspense fallback={<PortalLoadingFallback />}>
+            <InstitutionPortal />
+          </Suspense>
+        );
       case 'technician':
-        return <TechnicianPortal />;
+        return (
+          <Suspense fallback={<PortalLoadingFallback />}>
+            <TechnicianPortal />
+          </Suspense>
+        );
       case 'verifier':
-        return <VerifierPortal />;
+        return (
+          <Suspense fallback={<PortalLoadingFallback />}>
+            <VerifierPortal />
+          </Suspense>
+        );
       case 'funder':
-        return <FunderPortal />;
+        return (
+          <Suspense fallback={<PortalLoadingFallback />}>
+            <FunderPortal />
+          </Suspense>
+        );
       case 'settings':
-        return <SettingsPortal onNavigate={(view) => setCurrentView(view)} />;
+        return (
+          <Suspense fallback={<PortalLoadingFallback />}>
+            <SettingsPortal onNavigate={(view) => setCurrentView(view)} />
+          </Suspense>
+        );
       case 'public':
       default:
         return <LandingPage onNavigateToPortal={(role) => setCurrentView(role)} />;

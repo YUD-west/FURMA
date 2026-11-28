@@ -1,8 +1,10 @@
 import { Response } from 'express';
 import crypto from 'crypto';
 import { z } from 'zod';
+import { prisma } from '../../db/prisma.js';
+import { formatIncidentResponse } from '../incidents/incidents.formatter.js';
+import { invalidateIncidentsCache } from '../incidents/incidents.controller.js';
 import type { AuthenticatedRequest } from '../../middleware/auth.js';
-import { incidentDatabase } from '../incidents/incidents.controller.js';
 
 const submitRepairSchema = z.object({
   incidentId: z.string().min(1, 'incidentId is required'),
@@ -18,7 +20,11 @@ export const submitRepairClaim = async (req: AuthenticatedRequest, res: Response
   }
 
   const { incidentId, workDescription, partsReplaced, evidenceMediaUrls } = parseResult.data;
-  const incident = incidentDatabase.find((inc) => inc.id === incidentId || inc.ticketNumber === incidentId);
+  const incident: any = await prisma.incident.findFirst({
+    where: { OR: [{ id: incidentId }, { ticketNumber: incidentId }] },
+    include: { repairRecord: true },
+  });
+
   if (!incident) {
     return res.status(404).json({ error: `Incident not found with ID ${incidentId}` });
   }
@@ -30,40 +36,87 @@ export const submitRepairClaim = async (req: AuthenticatedRequest, res: Response
     });
   }
 
-  const technicianId = req.user?.id || incident.assignedTechId || 'usr-tech-01';
-  const technicianName = req.user?.email || incident.assignedTechName || 'Certified Technician';
+  const callerId = req.user?.id;
+  const callerRole = req.user?.role;
+
+  // Authorization check: If incident has an assigned technician, only that assigned technician or ADMIN can submit a repair claim
+  if (incident.assignedTechId && callerId) {
+    if (callerId !== incident.assignedTechId && callerRole !== 'ADMIN') {
+      return res.status(403).json({
+        error: `Unauthorized Technician: Only the assigned certified technician (${incident.assignedTechId}) can submit a repair claim for this incident.`,
+      });
+    }
+  }
+
+  const technicianId = callerId || incident.assignedTechId || 'usr-tech-01';
+  const technicianUser = await prisma.user.findUnique({ where: { id: technicianId } });
+  const technicianName = technicianUser?.fullName || technicianUser?.email || 'Certified Technician';
 
   // Compute SHA-256 evidence digest for tamper-evidence
   const evidenceDigest = crypto
     .createHash('sha256')
-    .update(JSON.stringify({ incidentId, workDescription, partsReplaced, evidenceMediaUrls, timestamp: Date.now() }))
+    .update(JSON.stringify({ incidentId: incident.id, workDescription, partsReplaced, evidenceMediaUrls, timestamp: Date.now() }))
     .digest('hex');
 
-  const repairClaim = {
-    workDescription,
-    partsReplaced,
-    evidenceMediaUrls,
-    evidenceHashSha256: evidenceDigest,
-    completedAt: new Date().toISOString(),
-  };
+  if (incident.repairRecord) {
+    await prisma.repairRecord.update({
+      where: { incidentId: incident.id },
+      data: {
+        technicianId,
+        workDescription,
+        partsReplaced: JSON.stringify(partsReplaced),
+        evidenceMediaUrls: JSON.stringify(evidenceMediaUrls),
+        evidenceHashSha256: evidenceDigest,
+        completedAt: new Date(),
+      },
+    });
+  } else {
+    await prisma.repairRecord.create({
+      data: {
+        incidentId: incident.id,
+        technicianId,
+        workDescription,
+        partsReplaced: JSON.stringify(partsReplaced),
+        evidenceMediaUrls: JSON.stringify(evidenceMediaUrls),
+        evidenceHashSha256: evidenceDigest,
+        completedAt: new Date(),
+      },
+    });
+  }
 
-  incident.repairEvidence = repairClaim;
-  // Advance state to REPAIR_CLAIMED (Crucial: This is only a CLAIM, not yet verified!)
-  incident.status = 'REPAIR_CLAIMED';
-
-  incident.auditLog.push({
-    action: 'REPAIR_CLAIMED',
-    actor: technicianName,
-    timestamp: new Date().toISOString(),
-    details: `Technician submitted repair claim. Parts: ${partsReplaced.join(', ')}. SHA-256: ${evidenceDigest.slice(0, 16)}...`,
+  const updatedIncident = await prisma.incident.update({
+    where: { id: incident.id },
+    data: {
+      status: 'REPAIR_CLAIMED',
+      auditRecords: {
+        create: {
+          actorId: technicianId,
+          actorName: technicianName,
+          action: 'REPAIR_CLAIMED',
+          details: `Technician submitted repair claim. Parts: ${partsReplaced.join(', ')}. SHA-256: ${evidenceDigest.slice(0, 16)}...`,
+        },
+      },
+    },
+    include: {
+      waterPoint: true,
+      reporter: true,
+      institution: true,
+      assignedTech: true,
+      corroborations: { include: { user: true } },
+      repairRecord: { include: { technician: true } },
+      verificationRecord: { include: { verifier: true } },
+      auditRecords: { include: { actor: true }, orderBy: { createdAt: 'asc' } },
+      fundingEscrow: true,
+    },
   });
 
-  incident.updatedAt = new Date().toISOString();
+  const formatted = formatIncidentResponse(updatedIncident);
+  invalidateIncidentsCache();
 
   return res.status(201).json({
     message: 'Repair claim submitted successfully. Incident status is REPAIR_CLAIMED (Awaiting Step 6 Independent Verification).',
-    status: incident.status,
-    repairEvidence: repairClaim,
-    incident,
+    status: updatedIncident.status,
+    repairEvidence: formatted.repairEvidence,
+    incident: formatted,
   });
 };

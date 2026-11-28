@@ -21,10 +21,19 @@ export function TechnicianPortal() {
 
   const handleSubmitClaim = async (incidentId: string) => {
     setSubmitting(true);
+    const finalParts = parts.trim() || t.technician.defaultPartsReplaced;
+    const finalWorkDescription = workDescription.trim() || t.technician.defaultWorkDescription;
+    const partsArray = finalParts.split(',').map((p) => p.trim()).filter(Boolean);
+
+    // Instant optimistic UI update
+    setIncidents((prev) =>
+      prev.map((inc) => (inc.id === incidentId ? { ...inc, status: 'REPAIR_CLAIMED' } : inc))
+    );
+    setMessage(t.technician.claimSuccessMessage);
+    setWorkDescription('');
+    setParts('');
+
     try {
-      const finalParts = parts.trim() || t.technician.defaultPartsReplaced;
-      const finalWorkDescription = workDescription.trim() || t.technician.defaultWorkDescription;
-      const partsArray = finalParts.split(',').map((p) => p.trim()).filter(Boolean);
       const res = await api.submitRepairClaim({
         incidentId,
         workDescription: finalWorkDescription,
@@ -33,10 +42,9 @@ export function TechnicianPortal() {
       });
       setMessage(res.message || t.technician.claimSuccessMessage);
       loadIncidents();
-      setWorkDescription('');
-      setParts('');
     } catch {
       setMessage(t.common.error);
+      loadIncidents();
     } finally {
       setSubmitting(false);
     }

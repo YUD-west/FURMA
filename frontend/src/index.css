@@ -1140,3 +1140,32 @@ select:focus {
   opacity: 0.75;
 }
 
+/* =========================================================================
+   PERFORMANCE & 60 FPS MOBILE RENDERING ENHANCEMENTS
+   ========================================================================= */
+
+.portal-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 160px;
+  contain: layout style;
+  transform: translateZ(0); /* Hardware accelerated composite layer */
+}
+
+/* Skeleton Loading Shimmer for instant perception */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, var(--clay) 25%, var(--stone) 50%, var(--clay) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 4px;
+}
+
+
