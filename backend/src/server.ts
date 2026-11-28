@@ -183,10 +183,15 @@ export async function startServer() {
 }
 
 // Only start standalone HTTP listener when executed directly (never in Vercel Serverless or test runner)
-const isVercel = !!process.env.VERCEL;
+const isServerless =
+  !!process.env.VERCEL ||
+  !!process.env.VERCEL_ENV ||
+  !!process.env.NOW_REGION ||
+  !!process.env.AWS_LAMBDA_FUNCTION_NAME ||
+  !!process.env.LAMBDA_TASK_ROOT;
 const isTest = process.env.NODE_ENV === 'test' || process.argv.some((a) => a.includes('test'));
 
-if (!isVercel && !isTest) {
+if (!isServerless && !isTest) {
   startServer().catch((err) => {
     logger.error('Failed to start server:', err);
   });

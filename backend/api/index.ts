@@ -1,5 +1,19 @@
-import app from '../src/server.js';
 import type { IncomingMessage, ServerResponse } from 'http';
+
+let appHandler: any;
+
+async function getApp() {
+  if (!appHandler) {
+    try {
+      const mod = await import('../dist/server.js');
+      appHandler = mod.default || mod;
+    } catch {
+      const mod = await import('../src/server.js');
+      appHandler = mod.default || mod;
+    }
+  }
+  return appHandler;
+}
 
 /**
  * Vercel Serverless Function entrypoint.
@@ -9,7 +23,7 @@ import type { IncomingMessage, ServerResponse } from 'http';
  * This handler ensures `req.url` accurately reflects the client's intended route and query parameters
  * before delegating to the Express router.
  */
-export default function handler(req: IncomingMessage, res: ServerResponse) {
+export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const matchedPath = req.headers['x-matched-path'] as string | undefined;
 
   if (matchedPath && matchedPath !== '/api' && matchedPath !== '/api/index') {
@@ -21,5 +35,6 @@ export default function handler(req: IncomingMessage, res: ServerResponse) {
     req.url = req.url.replace('/api/index', '') || '/';
   }
 
+  const app = await getApp();
   return app(req, res);
 }

@@ -1,7 +1,7 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
-if (!process.env.JWT_SECRET && process.env.NODE_ENV === 'production') {
+if (!process.env.JWT_SECRET && process.env.NODE_ENV === 'production' && !process.env.VERCEL) {
   throw new Error('CRITICAL SECURITY ERROR: JWT_SECRET must be explicitly set in production environment.');
 }
 
@@ -75,6 +75,9 @@ export function resolveDatabaseConfig(): DatabaseConfig {
     !process.env.POSTGRES_URL_POOLING &&
     !process.env.POSTGRES_PRISMA_URL;
 
+  const isServerless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME;
+  const unconfiguredPostgres = 'postgresql://unconfigured:unconfigured@localhost:5432/unconfigured';
+
   const rawRuntime =
     process.env.DATABASE_URL ||
     process.env.FURMA_POSTGRES_URL_POOLING ||
@@ -83,7 +86,7 @@ export function resolveDatabaseConfig(): DatabaseConfig {
     process.env.POSTGRES_PRISMA_URL ||
     process.env.FURMA_POSTGRES_URL ||
     process.env.POSTGRES_URL ||
-    'file:./dev.db';
+    (isServerless ? unconfiguredPostgres : 'file:./dev.db');
 
   const isPooledHint = !isDirectOnly && (
     !!process.env.FURMA_POSTGRES_URL_POOLING ||

@@ -23,7 +23,8 @@ export const prisma =
 globalForPrisma.prisma = prisma;
 
 // Optional SQLite foreign_keys support if running local SQLite fallback
-if (!dbConfig.isPostgres && dbConfig.databaseUrl.startsWith('file:')) {
+const isServerless = !!process.env.VERCEL || !!process.env.AWS_LAMBDA_FUNCTION_NAME;
+if (!isServerless && !dbConfig.isPostgres && dbConfig.databaseUrl.startsWith('file:')) {
   prisma
     .$queryRawUnsafe('PRAGMA foreign_keys = ON;')
     .catch((err: any) => {
